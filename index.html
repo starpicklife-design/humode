@@ -1,0 +1,3216 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#f4e8d4">
+<title>HuMode · 휴모드 — 10곳, 12가면, 숨바꼭질</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Noto+Sans+KR:wght@500;700;800;900&display=swap" rel="stylesheet">
+<style>
+  *{box-sizing:border-box}
+  html,body{margin:0;padding:0}
+  body{
+    min-height:100dvh;
+    font-family:'Noto Sans KR','Noto Sans CJK KR','Apple SD Gothic Neo','Malgun Gothic','Noto Sans',sans-serif;
+    color:#000;
+    background:radial-gradient(1100px 640px at 50% -8%,#fff9ec 0%,#f4e8d4 52%,#e7d7bc 100%);
+    -webkit-font-smoothing:antialiased;
+    text-rendering:optimizeLegibility;
+  }
+  button,input{font-family:inherit}
+  .app{
+    /* default (day) palette; JS replaces these per time/weather */
+    --sky1:#8fc6e6;--sky2:#cfe8ee;--sky3:#fceccb;
+    --sun:#fff5c9;--sun-glow:#ffe9a8;--sun-op:1;--moon-op:0;--stars-op:0;
+    --cloud:#ffffff;--cloud-op:.9;--bird-op:.85;
+    --hill-far:#bcd6b2;--hill-mid:#a8c9a1;--grass:#96c18c;--grass-dark:#7fad78;--path:#f0dfbc;--path-dark:#e0c9a1;
+    --wall:#f7e9d5;--wall-shade:#e7d1b6;--roof:#d4816c;--roof-dark:#bb6855;--frame:#7b5638;--win:#ffe8b0;--win-hi:#fff7dc;--door:#79aaa1;--door-dark:#5f9087;--awn-a:#e98f76;--awn-b:#fff3de;
+    --leaf1:#7fae7c;--leaf2:#9dc590;--leaf3:#c1dda9;--trunk:#8e6b51;--trunk-dark:#755640;
+    --metal:#5f6d74;--wood:#bc885f;--wood-dark:#96663f;
+    --wall2:#f6e7d3;--roof2:#86a396;--roof2-dark:#6f8c81;--nook:#ffe7b0;--nook-hi:#fff4d4;
+    --bulb:#fff0b8;--glow-op:0;--pool-op:0;--spill-op:0;--string-op:.15;--smoke-op:.5;
+    --sea1:#4f9dc4;--sea2:#7fc0d9;--sea3:#bfe4ee;--sand:#f2e2c2;--sand-dark:#dfc9a2;--refl:#fff6d8;
+    --city:#b9c6d8;--city-dark:#9aabc4;--citywin-op:.15;
+    --floor:#e6c19d;--floor-dark:#d2a67f;--parapet:#f3e3cc;--parapet-dark:#dcc6a8;
+    --space:#1b2450;--space2:#2b3a72;--star:#fff6d2;
+    max-width:430px;margin:0 auto;padding:8px 14px 16px;
+    display:flex;flex-direction:column;gap:7px;min-height:100dvh;
+  }
+
+  /* ── header ── */
+  .top{display:flex;align-items:center;justify-content:space-between;gap:10px}
+  .brand{display:flex;align-items:center;gap:9px;min-width:0}
+  .mark{width:42px;height:42px;flex:none;display:block;filter:drop-shadow(0 3px 0 rgba(31,45,39,.9))}
+  .brand h1{margin:0;font-size:25px;font-weight:900;letter-spacing:-.01em;line-height:1.05;color:#000}
+  .brand p{margin:2px 0 0;font-size:11.5px;font-weight:800;color:#000;letter-spacing:-.02em;white-space:nowrap}
+  .badge{
+    flex:none;background:#fffdf6;border:2px solid #241c15;border-radius:15px;
+    padding:4px 10px 6px;text-align:center;box-shadow:0 3px 0 #241c15;
+  }
+  .badge .b-time{display:block;font-size:17px;font-weight:900;line-height:1.05;color:#000;font-variant-numeric:tabular-nums;letter-spacing:.01em}
+  .badge .b-state{display:block;font-size:12px;font-weight:800;color:#000;margin-top:1px;white-space:nowrap;letter-spacing:-.02em}
+
+  /* ── place tabs (10곳 · 2줄) ── */
+  .places{
+    display:grid;grid-template-columns:repeat(5,1fr);gap:4px;
+    background:#e6d3b7;border:2px solid #241c15;border-radius:15px;padding:4px;box-shadow:0 3px 0 #241c15;
+  }
+  .tab{
+    position:relative;appearance:none;border:0;background:transparent;border-radius:9px;padding:3px 1px 4px;
+    font-size:10.5px;font-weight:900;color:#000;cursor:pointer;line-height:1.15;
+    display:flex;flex-direction:column;align-items:center;gap:1px;letter-spacing:-.045em;white-space:nowrap;
+  }
+  .tab .te{font-size:15px;line-height:1.15}
+  .tab[aria-selected="true"]{background:#2f5d50;color:#fff;box-shadow:0 2px 0 #17382f}
+  .tab.searched[aria-selected="false"]{background:#e9efdf;box-shadow:inset 0 0 0 1.5px #97ab8b}
+  .tab .dot{
+    position:absolute;top:1px;right:3px;width:7px;height:7px;border-radius:50%;
+    background:#c0392b;border:1.5px solid #fffdf6;display:none;
+  }
+  .tab.searched .dot{display:block}
+  .tab[aria-selected="true"] .dot{background:#ffd76b;border-color:#2f5d50}
+
+  /* ── stage ── */
+  .stage{
+    position:relative;width:100%;aspect-ratio:390/410;border-radius:24px;overflow:hidden;
+    border:2.5px solid #241c15;box-shadow:0 4px 0 #241c15;background:#cfe7ee;
+  }
+  #scene{position:absolute;inset:0;width:100%;height:100%;display:block}
+  #fx{position:absolute;inset:0;width:100%;height:100%;display:block;pointer-events:none}
+  #scene *{transition:fill .8s ease,stroke .8s ease,stop-color .8s ease,opacity .8s ease}
+
+  .place{display:none}
+  .app[data-place="cafe"] .place-cafe,
+  .app[data-place="sea"] .place-sea,
+  .app[data-place="forest"] .place-forest,
+  .app[data-place="rooftop"] .place-rooftop,
+  .app[data-place="camp"] .place-camp,
+  .app[data-place="onsen"] .place-onsen,
+  .app[data-place="park"] .place-park,
+  .app[data-place="shops"] .place-shops,
+  .app[data-place="train"] .place-train,
+  .app[data-place="space"] .place-space{display:inline}
+
+  .snow-only{display:none}
+  .app[data-weather="snow"] .snow-only{display:inline}
+
+  .umb{display:none}
+  .app[data-weather="rain"] .umb{display:inline}
+  .app[data-weather="rain"] .can,
+  .app[data-weather="rain"] .drops{display:none}
+  .app[data-weather="snow"] .drops{display:none}
+  .app[data-time="night"] .drops{display:none}
+
+  /* 작은 공간(창가 카페) 안쪽은 밤/눈에서만 보이게 */
+  .nook{display:none}
+  .app[data-time="night"] .nook,
+  .app[data-weather="snow"] .nook{display:inline}
+  .garden{display:inline}
+  .app[data-time="night"] .garden,
+  .app[data-weather="snow"] .garden{display:none}
+  .nook-awake{display:inline}
+  .nook-asleep{display:none}
+  .app[data-time="night"] .nook-awake{display:none}
+  .app[data-time="night"] .nook-asleep{display:inline}
+  .lamp-glow{opacity:1;transition:opacity 1.3s ease}
+  .app[data-time="night"] .nook .lamp-glow{opacity:0}
+
+  /* 실내 장소에서는 눈밭·비 입자 숨김 */
+  .app[data-place="space"] .snow-strip{display:none}
+  .app[data-place="space"] .birds{display:none}
+
+  /* eyes */
+  .eye-closed{display:none}
+  .app[data-time="night"] .eye-open{display:none}
+  .app[data-time="night"] .eye-closed{display:inline}
+
+  /* sun / moon */
+  #sun{opacity:var(--sun-op);transform:translate(266px,64px);transition:transform 1.1s cubic-bezier(.4,0,.2,1),opacity .8s ease}
+  .app[data-time="morning"] #sun{transform:translate(46px,70px) scale(.85)}
+  .app[data-time="day"] #sun{transform:translate(266px,64px)}
+  .app[data-time="sunset"] #sun{transform:translate(188px,136px) scale(1.05)}
+  .app[data-time="night"] #sun{transform:translate(266px,64px)}
+  .app[data-place="sea"][data-time="morning"] #sun{transform:translate(266px,186px) scale(1.25)}
+  .app[data-place="sea"][data-time="day"] #sun{transform:translate(266px,78px) scale(.95)}
+  .app[data-place="sea"][data-time="sunset"] #sun{transform:translate(266px,196px) scale(1.35)}
+  .app[data-place="sea"][data-time="night"] #sun{transform:translate(266px,78px)}
+  .app[data-place="space"] #sun,.app[data-place="space"] #moon{opacity:0}
+  #moon{opacity:var(--moon-op);transition:opacity .8s ease}
+
+  .sky1{stop-color:var(--sky1)} .sky2{stop-color:var(--sky2)} .sky3{stop-color:var(--sky3)}
+  .winh{stop-color:var(--win-hi)} .winl{stop-color:var(--win)}
+  .nookh{stop-color:var(--nook-hi)} .nookl{stop-color:var(--nook)}
+  .seah{stop-color:var(--sea1)} .seal{stop-color:var(--sea2)}
+
+  /* ── motion ── */
+  .breathe{animation:bob 3.6s ease-in-out infinite alternate;transform-box:fill-box;transform-origin:center bottom}
+  @keyframes bob{from{transform:translateY(0)}to{transform:translateY(-1.5px)}}
+  .eye{animation:blink 5.4s infinite;transform-box:fill-box;transform-origin:center}
+  .eye:nth-child(2){animation-delay:.06s}
+  @keyframes blink{0%,91%,100%{transform:scaleY(1)}95%{transform:scaleY(.12)}}
+  .steam{animation:steamRise 3s ease-in-out infinite;transform-box:fill-box}
+  .steam.s2{animation-delay:1s;animation-duration:3.4s}
+  @keyframes steamRise{0%{transform:translateY(2px);opacity:0}30%{opacity:.85}100%{transform:translateY(-6px);opacity:0}}
+  .luna-legs{animation:legSwing 2.8s ease-in-out infinite alternate;transform-box:fill-box;transform-origin:50% 0%}
+  @keyframes legSwing{from{transform:rotate(-5deg)}to{transform:rotate(5deg)}}
+  .page-flap{animation:pageTurn 5.4s ease-in-out infinite;transform-box:fill-box;transform-origin:0% 50%}
+  @keyframes pageTurn{0%,60%{transform:scaleX(1);opacity:1}80%{transform:scaleX(-1);opacity:1}83%{transform:scaleX(-1);opacity:0}83.1%{transform:scaleX(1);opacity:0}90%,100%{transform:scaleX(1);opacity:1}}
+  .leg-a{animation:stepA .56s ease-in-out infinite alternate}
+  .leg-b{animation:stepA .56s ease-in-out infinite alternate-reverse}
+  @keyframes stepA{from{transform:translateY(0)}to{transform:translateY(-2.2px)}}
+  .drop{animation:dropFall 1.15s linear infinite}
+  .drop.d2{animation-delay:.38s}.drop.d3{animation-delay:.76s}
+  @keyframes dropFall{0%{transform:translateY(-1px);opacity:0}25%{opacity:.95}100%{transform:translateY(10px);opacity:0}}
+  .sway{animation:swayRot 3.2s ease-in-out infinite alternate;transform-box:fill-box;transform-origin:50% 0%}
+  @keyframes swayRot{from{transform:rotate(-4deg)}to{transform:rotate(4deg)}}
+  .flower{animation:flowerSway 4.2s ease-in-out infinite alternate;transform-box:fill-box;transform-origin:50% 100%}
+  .flower.f2{animation-delay:.8s}.flower.f3{animation-delay:1.5s}
+  @keyframes flowerSway{from{transform:rotate(-2.6deg)}to{transform:rotate(2.6deg)}}
+  .canopy{animation:canopySway 7s ease-in-out infinite alternate}
+  @keyframes canopySway{from{transform:rotate(-1.2deg)}to{transform:rotate(1.2deg)}}
+  .smoke{animation:smokeBob 5s ease-in-out infinite alternate}
+  @keyframes smokeBob{from{transform:translateY(1.5px)}to{transform:translateY(-3px)}}
+  .smoke circle{animation:smokeFade 3.6s ease-in-out infinite}
+  .smoke circle:nth-child(2){animation-delay:1.2s}
+  .smoke circle:nth-child(3){animation-delay:2.4s}
+  @keyframes smokeFade{0%{opacity:0}35%{opacity:.7}100%{opacity:0}}
+  .star{animation:twinkle 3.4s ease-in-out infinite}
+  .star:nth-child(2n){animation-delay:1.1s;animation-duration:2.8s}
+  .star:nth-child(3n){animation-delay:1.9s;animation-duration:4.1s}
+  .star:nth-child(5n){animation-delay:.6s}
+  @keyframes twinkle{0%,100%{opacity:1}50%{opacity:.25}}
+  .c1{animation:drift1 20s ease-in-out infinite alternate}
+  .c2{animation:drift2 26s ease-in-out infinite alternate}
+  .c3{animation:drift1 23s ease-in-out infinite alternate-reverse}
+  @keyframes drift1{from{transform:translateX(0)}to{transform:translateX(20px)}}
+  @keyframes drift2{from{transform:translateX(0)}to{transform:translateX(-16px)}}
+  .birds{animation:flyBy 16s ease-in-out infinite alternate}
+  @keyframes flyBy{from{transform:translate(0,0)}to{transform:translate(26px,-8px)}}
+
+  .sol-mover{animation:solWalk 30s linear infinite}
+  .sol-face{animation:solFace 30s steps(1) infinite}
+  @keyframes solWalk{
+    0%,4%{transform:translateX(0)}
+    46%,54%{transform:translateX(var(--walk,120px))}
+    96%,100%{transform:translateX(0)}
+  }
+  @keyframes solFace{0%,49.9%{transform:scaleX(1)}50%,100%{transform:scaleX(-1)}}
+
+  .luna-head{transition:transform .9s ease;transform-box:fill-box;transform-origin:50% 100%}
+  .app[data-time="night"] .luna-head{transform:rotate(-7deg)}
+  .book-wrap{transition:transform .9s ease;transform-box:fill-box;transform-origin:50% 50%}
+  .app[data-time="night"] .book-wrap{transform:translateY(2.5px) scale(.94)}
+
+  .zzz{animation:zzzFloat 3.2s ease-in-out infinite;transform-box:fill-box}
+  .zzz.z2{animation-delay:1.1s}
+  @keyframes zzzFloat{0%{transform:translateY(2px);opacity:0}35%{opacity:1}100%{transform:translateY(-6px);opacity:0}}
+
+  .reflection{animation:shimmer 3.8s ease-in-out infinite alternate}
+  @keyframes shimmer{from{transform:translateX(-5px);opacity:.82}to{transform:translateX(5px);opacity:1}}
+  .wave{animation:waveSway 4.6s ease-in-out infinite alternate}
+  .wave:nth-child(2n){animation-delay:1.1s}
+  .wave:nth-child(3n){animation-delay:2s;animation-direction:alternate-reverse}
+  @keyframes waveSway{from{transform:translateX(-6px)}to{transform:translateX(6px)}}
+
+  .butterfly{animation:flutter 7s ease-in-out infinite}
+  @keyframes flutter{
+    0%,100%{transform:translate(0,0) scaleX(1)}
+    20%{transform:translate(-10px,-12px) scaleX(.45)}
+    40%{transform:translate(-22px,-6px) scaleX(1)}
+    60%{transform:translate(-12px,-18px) scaleX(.45)}
+    80%{transform:translate(4px,-8px) scaleX(1)}
+  }
+
+  /* new-scene motion */
+  .wheel-spin{animation:wheelSpin 54s linear infinite;transform-box:view-box;transform-origin:286px 214px}
+  @keyframes wheelSpin{from{transform:rotate(0)}to{transform:rotate(360deg)}}
+  .flame{animation:flameFlick .85s ease-in-out infinite alternate;transform-box:fill-box;transform-origin:50% 100%}
+  @keyframes flameFlick{from{transform:scale(1,1) translateX(0)}to{transform:scale(.9,1.12) translateX(1px)}}
+  .ember{animation:emberUp 3.4s linear infinite;transform-box:fill-box}
+  .ember.e2{animation-delay:1.1s}.ember.e3{animation-delay:2.2s}
+  @keyframes emberUp{0%{transform:translateY(0);opacity:0}20%{opacity:.95}100%{transform:translateY(-34px);opacity:0}}
+  .balloon{animation:balloonBob 5.2s ease-in-out infinite alternate;transform-box:fill-box;transform-origin:center bottom}
+  .balloon.b2{animation-delay:.9s;animation-duration:6.1s}
+  .balloon.b3{animation-delay:1.8s;animation-duration:5.7s}
+  @keyframes balloonBob{from{transform:translate(0,0) rotate(-2deg)}to{transform:translate(3px,-7px) rotate(2.4deg)}}
+  .planet-float{animation:planetFloat 7.5s ease-in-out infinite alternate;transform-box:fill-box;transform-origin:center}
+  @keyframes planetFloat{from{transform:translateY(0)}to{transform:translateY(-7px)}}
+  .ring-spin{animation:ringSpin 20s linear infinite;transform-box:fill-box;transform-origin:center}
+  @keyframes ringSpin{from{transform:rotate(-14deg)}to{transform:rotate(-6deg)}}
+  .comet{animation:cometPass 11s ease-in-out infinite}
+  @keyframes cometPass{0%{transform:translate(0,0);opacity:0}8%{opacity:.95}26%{opacity:.95}34%,100%{transform:translate(-120px,64px);opacity:0}}
+  .pool-steam{animation:poolSteam 6.2s ease-in-out infinite;transform-box:fill-box}
+  .pool-steam.p2{animation-delay:2s}.pool-steam.p3{animation-delay:3.6s}
+  @keyframes poolSteam{0%{transform:translate(0,6px) scale(.9);opacity:0}35%{opacity:.4}100%{transform:translate(6px,-26px) scale(1.25);opacity:0}}
+  .hand-min{animation:handSpin 240s steps(60) infinite;transform-box:view-box;transform-origin:336px 196px}
+  @keyframes handSpin{from{transform:rotate(0)}to{transform:rotate(360deg)}}
+  .beacon{animation:beaconPulse 2.6s ease-in-out infinite}
+  @keyframes beaconPulse{0%,100%{opacity:.35}50%{opacity:.95}}
+  .train-glide{animation:trainGlide 26s ease-in-out infinite alternate}
+  @keyframes trainGlide{from{transform:translateX(0)}to{transform:translateX(-6px)}}
+
+  /* ── actors ── */
+  .actor{cursor:pointer}
+  .actor .hit{fill:transparent;pointer-events:all}
+  .app[data-mode="hidden"] .actor:active{opacity:.9}
+  .actor.found{filter:drop-shadow(0 0 6px #ffd76b)}
+
+  /* ── inputs / chips ── */
+  .glabel{font-size:12.5px;font-weight:900;color:#000;letter-spacing:-.02em;margin:0 0 3px;display:flex;align-items:center;gap:4px}
+  .glabel .sub{font-weight:800;font-size:11.5px}
+
+  .game{
+    background:#fffdf8;border:2.5px solid #241c15;border-radius:20px;padding:8px 10px 9px;box-shadow:0 4px 0 #241c15;
+    display:flex;flex-direction:column;gap:6px;
+  }
+  .game[data-mode="hidden"] .setup{display:none}
+  .mask-chips{display:grid;grid-template-columns:repeat(4,1fr);gap:4px}
+  .mask-chip{
+    appearance:none;border:2px solid #241c15;background:#fffdf7;border-radius:10px;padding:3px 1px;
+    font-size:12px;font-weight:900;color:#000;cursor:pointer;white-space:nowrap;letter-spacing:-.04em;line-height:1.3;
+  }
+  .mask-chip[aria-pressed="true"]{background:#241c15;color:#fff}
+  .mask-chip:disabled{opacity:.45}
+  .visitor-line{font-size:13px;font-weight:900;color:#000;letter-spacing:-.02em;margin:7px 0 0;line-height:1.3}
+  .visitor-line b{font-weight:900}
+
+  .chips{display:grid;gap:4px}
+  .chips.t3{grid-template-columns:repeat(3,1fr)}
+  .chips.t4{grid-template-columns:repeat(4,1fr)}
+  .chip{
+    appearance:none;border:2px solid #241c15;background:#fffdf7;color:#000;border-radius:10px;
+    padding:4px 2px;font-size:12.5px;font-weight:900;cursor:pointer;white-space:nowrap;letter-spacing:-.03em;line-height:1.3;
+  }
+  .chip[aria-pressed="true"]{background:#2f5d50;color:#fff;border-color:#1f443a}
+
+  .go-row{display:flex;align-items:center;gap:6px}
+  .start-btn{
+    flex:1;appearance:none;border:2.5px solid #241c15;background:#ffd76b;color:#000;
+    border-radius:13px;padding:9px 8px;font-size:15px;font-weight:900;cursor:pointer;
+    box-shadow:0 3px 0 #241c15;letter-spacing:-.02em;
+  }
+  .start-btn:active{transform:translateY(2px);box-shadow:0 1px 0 #241c15}
+  .start-btn[data-mode="hidden"]{background:#2f5d50;color:#fff;border-color:#1f443a;box-shadow:0 3px 0 #16342b}
+  .timer-pill{
+    flex:none;border:2px solid #241c15;background:#fff2cf;border-radius:12px;padding:5px 8px;
+    font-size:11.5px;font-weight:900;color:#000;line-height:1.25;text-align:center;letter-spacing:-.03em;
+    font-variant-numeric:tabular-nums;
+  }
+  .timer-pill.over{background:#ffd8cf}
+  .record{font-size:12.5px;font-weight:900;color:#000;letter-spacing:-.02em;text-align:center}
+  .record b{font-weight:900}
+
+  /* ── mood details ── */
+  .mood{border:2px solid #241c15;border-radius:14px;background:#f7ecd9;padding:0 10px;box-shadow:0 3px 0 #241c15}
+  .mood summary{
+    list-style:none;cursor:pointer;font-size:12.5px;font-weight:900;color:#000;padding:7px 0;letter-spacing:-.02em;
+    display:flex;align-items:center;justify-content:space-between;
+  }
+  .mood summary::-webkit-details-marker{display:none}
+  .mood summary::after{content:'▾';font-size:12px;font-weight:900}
+  .mood[open] summary::after{content:'▴'}
+  .mood .mood-body{display:flex;flex-direction:column;gap:5px;padding-bottom:8px}
+  .ctrl{display:flex;align-items:center;gap:6px}
+  .ctrl-label{flex:none;width:44px;font-size:12.5px;font-weight:900;color:#000;padding-left:3px;letter-spacing:-.02em}
+  .ctrl .chips{flex:1}
+
+  /* ── hint card (쪽지 + 암호) ── */
+  .hint-card{
+    background:#fffdf6;border:2.5px dashed #241c15;border-radius:20px;padding:9px 12px 11px;box-shadow:0 4px 0 #241c15;
+  }
+  .hint-card.pop{animation:cardPop .5s cubic-bezier(.2,1.4,.5,1)}
+  @keyframes cardPop{from{transform:scale(.94) rotate(-1.2deg);opacity:.4}to{transform:scale(1) rotate(0);opacity:1}}
+  .hint-head{display:flex;align-items:center;justify-content:space-between;gap:8px}
+  .hint-head h2{margin:0;font-size:15px;font-weight:900;color:#000;letter-spacing:-.02em}
+  .hint-head .when{font-size:11.5px;font-weight:900;color:#000;font-variant-numeric:tabular-nums;letter-spacing:-.02em}
+  .riddle{margin:6px 0 0;font-size:15px;line-height:1.42;font-weight:800;color:#000;letter-spacing:-.03em}
+  .letter{margin:5px 0 0;font-size:12.5px;line-height:1.35;font-weight:900;color:#000;letter-spacing:-.02em}
+  .letter span{background:#ffe9a8;padding:1px 5px;border-radius:6px;border:1px solid #e0b95e;display:inline-block}
+  .code-row{display:flex;gap:5px;margin-top:8px}
+  .code-row input{
+    flex:1;min-width:0;border:2.5px solid #241c15;border-radius:12px;background:#fff;
+    padding:9px 11px;font-size:15px;font-weight:900;color:#000;letter-spacing:-.02em;
+  }
+  .code-row input::placeholder{color:#7d7367;font-weight:800}
+  .code-row input:focus{outline:3px solid #ffd76b;outline-offset:1px}
+  .code-btn{
+    flex:none;appearance:none;border:2.5px solid #241c15;background:#2f5d50;color:#fff;border-radius:12px;
+    padding:9px 16px;font-size:14px;font-weight:900;cursor:pointer;box-shadow:0 3px 0 #16342b;letter-spacing:-.02em;
+  }
+  .code-btn:active{transform:translateY(2px);box-shadow:0 1px 0 #16342b}
+  .code-msg{margin:6px 0 0;font-size:11.5px;font-weight:800;color:#000;line-height:1.35;letter-spacing:-.02em}
+  .code-msg.warn{color:#a5341f}
+  .hint-done{margin-top:2px}
+  .hint-done .big{font-size:16px;font-weight:900;color:#000;letter-spacing:-.02em;margin:0}
+  .hint-done .small{font-size:12.5px;font-weight:800;color:#000;margin:4px 0 8px;letter-spacing:-.02em}
+  .again-btn{
+    appearance:none;border:2.5px solid #241c15;background:#ffd76b;color:#000;border-radius:12px;
+    padding:8px 14px;font-size:13.5px;font-weight:900;cursor:pointer;box-shadow:0 3px 0 #241c15;
+  }
+
+  /* ── notes ── */
+  .notes{background:#fffdf8;border:2.5px solid #241c15;border-radius:20px;padding:8px 13px 10px;box-shadow:0 4px 0 #241c15}
+  .notes-head{display:flex;align-items:center;justify-content:space-between;gap:8px;margin-bottom:2px}
+  .notes-head h2{margin:0;font-size:15px;font-weight:900;color:#000;letter-spacing:-.02em}
+  .sound-btn{
+    appearance:none;border:2px solid #241c15;background:#ffe4b8;color:#000;font-size:12px;font-weight:900;
+    border-radius:999px;padding:4px 10px;cursor:pointer;box-shadow:0 2.5px 0 #241c15;white-space:nowrap;letter-spacing:-.02em;
+  }
+  .sound-btn:active{transform:translateY(2px);box-shadow:0 .5px 0 #241c15}
+  .sound-btn[aria-pressed="true"]{background:#2f5d50;color:#fff;border-color:#1f443a;box-shadow:0 2.5px 0 #16342b}
+  .notes ul{list-style:none;margin:0;padding:0}
+  .notes li{
+    display:flex;gap:6px;align-items:baseline;padding:4px 0;font-size:13.5px;line-height:1.32;
+    color:#000;font-weight:800;letter-spacing:-.03em;border-top:1.5px dashed #e3d2b8;
+  }
+  .notes li:first-child{border-top:0}
+  .notes li b{font-weight:900;white-space:nowrap}
+  .nsep{font-weight:900}
+  .foot{text-align:center;font-size:11px;font-weight:800;color:#000;letter-spacing:-.02em;padding:0}
+
+  /* ── toast ── */
+  .toast{
+    position:fixed;left:50%;top:74px;transform:translate(-50%,-10px);
+    background:#241c15;color:#fffdf6;border-radius:14px;padding:9px 15px;font-size:12.5px;font-weight:900;
+    letter-spacing:-.02em;box-shadow:0 4px 0 rgba(0,0,0,.25);opacity:0;pointer-events:none;
+    transition:opacity .25s ease,transform .25s ease;max-width:88vw;text-align:center;z-index:60;
+  }
+  .toast.show{opacity:1;transform:translate(-50%,0)}
+
+  /* ── celebration ── */
+  .celebrate{
+    position:fixed;inset:0;background:rgba(24,18,12,.55);display:flex;align-items:center;justify-content:center;
+    padding:18px;z-index:70;
+  }
+  .celebrate[hidden]{display:none}
+  .cel-card{
+    width:100%;max-width:340px;background:#fffdf6;border:3px solid #241c15;border-radius:24px;
+    padding:18px 18px 16px;text-align:center;box-shadow:0 8px 0 rgba(20,14,9,.35);
+    animation:celPop .45s cubic-bezier(.2,1.5,.5,1);
+  }
+  @keyframes celPop{from{transform:scale(.86);opacity:0}to{transform:scale(1);opacity:1}}
+  .cel-emoji{font-size:44px;line-height:1}
+  .cel-card h2{margin:6px 0 2px;font-size:26px;font-weight:900;color:#000;letter-spacing:-.03em}
+  .cel-card p{margin:4px 0 0;font-size:15px;font-weight:900;color:#000;line-height:1.38;letter-spacing:-.03em}
+  .cel-reward{
+    margin:11px 0 0;font-size:13.5px;font-weight:900;color:#000;background:#fff2cf;border:2px solid #241c15;
+    border-radius:12px;padding:7px 8px;letter-spacing:-.02em;
+  }
+  .cel-btns{display:flex;gap:7px;margin-top:12px}
+  .cel-btns button{
+    flex:1;appearance:none;border:2.5px solid #241c15;border-radius:12px;padding:10px 6px;
+    font-size:14px;font-weight:900;cursor:pointer;color:#000;background:#fffdf7;box-shadow:0 3px 0 #241c15;letter-spacing:-.02em;
+  }
+  .cel-btns #celAgain{background:#ffd76b}
+  .cel-btns button:active{transform:translateY(2px);box-shadow:0 1px 0 #241c15}
+
+  @media (min-width:560px){
+    .app{padding-top:22px;padding-bottom:26px}
+  }
+  @media (prefers-reduced-motion:reduce){
+    #scene *{animation:none !important}
+  }
+
+</style>
+</head>
+<body>
+<main class="app" id="app" data-place="cafe" data-time="day" data-weather="clear" data-mode="idle">
+
+  <header class="top">
+    <div class="brand">
+      <svg class="mark" viewBox="0 0 42 42" aria-hidden="true">
+        <rect x="1" y="1" width="40" height="40" rx="13" fill="#2f5d50"/>
+        <circle cx="29.5" cy="12" r="4" fill="#ffdc8a"/>
+        <path d="M5,33 Q11,22 18,28 Q25,19 37,30 L37,35 Q37,37 35,37 L7,37 Q5,37 5,35 Z" fill="#f3e7d2"/>
+        <path d="M13.5,27.5 C13.5,20 17.5,16 24,15 C24,21.5 20.5,26.5 13.5,27.5 Z" fill="#9ccfae"/>
+        <path d="M14,27 Q18,22 23,16" stroke="#2f5d50" stroke-width="1.2" fill="none" stroke-linecap="round"/>
+      </svg>
+      <div>
+        <h1>HuMode</h1>
+        <p>말 없이, 가면 쓰고 머무는 마을</p>
+      </div>
+    </div>
+    <div class="badge" aria-live="polite">
+      <span class="b-time" id="clockText">05:58</span>
+      <span class="b-state" id="badgeState">🌅 아침 · ☀️ 맑음</span>
+    </div>
+  </header>
+
+  <nav class="places" id="placeTabs" aria-label="머무는 장소 10곳">
+    <button class="tab" data-place="cafe" aria-selected="true"><span class="te">☕</span>창가 카페<span class="dot"></span></button>
+    <button class="tab" data-place="sea" aria-selected="false"><span class="te">🌊</span>밤바다<span class="dot"></span></button>
+    <button class="tab" data-place="forest" aria-selected="false"><span class="te">🌲</span>숲속 벤치<span class="dot"></span></button>
+    <button class="tab" data-place="rooftop" aria-selected="false"><span class="te">🌌</span>옥상 정원<span class="dot"></span></button>
+    <button class="tab" data-place="camp" aria-selected="false"><span class="te">🏕️</span>별빛 캠핑<span class="dot"></span></button>
+    <button class="tab" data-place="onsen" aria-selected="false"><span class="te">♨️</span>노천 온천<span class="dot"></span></button>
+    <button class="tab" data-place="park" aria-selected="false"><span class="te">🎡</span>놀이공원<span class="dot"></span></button>
+    <button class="tab" data-place="shops" aria-selected="false"><span class="te">🛍️</span>작은 상점가<span class="dot"></span></button>
+    <button class="tab" data-place="train" aria-selected="false"><span class="te">🚂</span>기차역<span class="dot"></span></button>
+    <button class="tab" data-place="space" aria-selected="false"><span class="te">🛸</span>우주 라운지<span class="dot"></span></button>
+  </nav>
+
+  <section class="stage" id="stage" aria-label="휴모드 풍경">
+    <svg id="scene" viewBox="0 0 390 410" preserveAspectRatio="xMidYMid slice" role="img" aria-label="가면을 쓴 캐릭터들이 말없이 쉬고 있는 풍경">
+      <defs>
+        <linearGradient id="skyGrad" x1="0" y1="0" x2="0" y2="1">
+          <stop offset="0" class="sky1"/><stop offset=".55" class="sky2"/><stop offset="1" class="sky3"/>
+        </linearGradient>
+        <linearGradient id="winGrad" x1="0" y1="0" x2="0" y2="1">
+          <stop offset="0" class="winh"/><stop offset="1" class="winl"/>
+        </linearGradient>
+        <linearGradient id="nookGrad" x1="0" y1="0" x2="0" y2="1">
+          <stop offset="0" class="nookh"/><stop offset="1" class="nookl"/>
+        </linearGradient>
+        <linearGradient id="seaGrad" x1="0" y1="0" x2="0" y2="1">
+          <stop offset="0" class="seah"/><stop offset="1" class="seal"/>
+        </linearGradient>
+        <filter id="blur6" x="-60%" y="-60%" width="220%" height="220%"><feGaussianBlur stdDeviation="6"/></filter>
+        <filter id="blur10" x="-60%" y="-60%" width="220%" height="220%"><feGaussianBlur stdDeviation="10"/></filter>
+        <filter id="blur16" x="-80%" y="-80%" width="260%" height="260%"><feGaussianBlur stdDeviation="16"/></filter>
+        <clipPath id="winClip"><rect x="12" y="222" width="88" height="86" rx="12"/></clipPath>
+        <clipPath id="awnClip"><path d="M0,188 L100,188 L108,208 L-8,208 Z"/></clipPath>
+        <clipPath id="nookClip"><rect x="310" y="282" width="72" height="62" rx="12"/></clipPath>
+        <clipPath id="roofClip"><path d="M-4,216 L390,216 L390,268 L-4,268 Z"/></clipPath>
+        <clipPath id="shopsWin1"><rect x="8" y="240" width="104" height="70" rx="6"/></clipPath>
+        <clipPath id="shopsWin2"><rect x="146" y="240" width="98" height="60" rx="6"/></clipPath>
+        <clipPath id="shopsWin3"><rect x="272" y="278" width="110" height="46" rx="6"/></clipPath>
+      </defs>
+
+      <!-- SKY -->
+      <rect x="0" y="0" width="390" height="410" fill="url(#skyGrad)"/>
+
+      <!-- STARS -->
+      <g fill="#ffffff" style="opacity:var(--stars-op)">
+        <circle class="star" cx="26" cy="34" r="1.6"/><circle class="star" cx="62" cy="58" r="1.2"/>
+        <circle class="star" cx="96" cy="24" r="1.4"/><circle class="star" cx="134" cy="48" r="1.7"/>
+        <circle class="star" cx="176" cy="26" r="1.2"/><circle class="star" cx="212" cy="58" r="1.5"/>
+        <circle class="star" cx="240" cy="30" r="1.2"/><circle class="star" cx="322" cy="28" r="1.5"/>
+        <circle class="star" cx="360" cy="54" r="1.3"/><circle class="star" cx="44" cy="92" r="1.1"/>
+        <circle class="star" cx="112" cy="96" r="1.3"/><circle class="star" cx="168" cy="106" r="1.1"/>
+        <circle class="star" cx="228" cy="112" r="1.3"/><circle class="star" cx="352" cy="112" r="1.1"/>
+        <circle class="star" cx="20" cy="140" r="1.1"/><circle class="star" cx="210" cy="140" r="1.2"/>
+      </g>
+
+      <!-- MOON -->
+      <g id="moon">
+        <circle cx="266" cy="66" r="46" fill="#f6e7b8" opacity=".22" filter="url(#blur16)"/>
+        <circle cx="266" cy="66" r="18" fill="#fff2c8"/>
+        <circle cx="259" cy="62" r="3.6" fill="#ecd9a0" opacity=".85"/>
+        <circle cx="272" cy="72" r="2.8" fill="#ecd9a0" opacity=".8"/>
+        <circle cx="270" cy="58" r="2" fill="#ecd9a0" opacity=".7"/>
+        <path d="M296,38 l1.6,4 4,1.6 -4,1.6 -1.6,4 -1.6,-4 -4,-1.6 4,-1.6 z" fill="#fff6d8" opacity=".9"/>
+        <path d="M232,92 l1.1,2.8 2.8,1.1 -2.8,1.1 -1.1,2.8 -1.1,-2.8 -2.8,-1.1 2.8,-1.1 z" fill="#fff6d8" opacity=".7"/>
+      </g>
+
+      <!-- SUN -->
+      <g id="sun">
+        <circle r="58" fill="var(--sun-glow)" opacity=".5" filter="url(#blur16)"/>
+        <circle r="23" fill="var(--sun)"/>
+        <circle r="31" fill="var(--sun)" opacity=".28" filter="url(#blur6)"/>
+      </g>
+
+      <!-- CLOUDS -->
+      <g transform="translate(76,70) scale(1.02)"><g class="c1"><g transform="translate(-29,-13)"><path d="M0,13 C0,4 7,-2 15,0 C19,-10 35,-12 41,-2 C51,-4 59,4 57,13 Z" fill="var(--cloud)" style="opacity:var(--cloud-op)"/></g></g></g>
+      <g transform="translate(178,34) scale(.78)"><g class="c2"><g transform="translate(-29,-13)"><path d="M0,13 C0,4 7,-2 15,0 C19,-10 35,-12 41,-2 C51,-4 59,4 57,13 Z" fill="var(--cloud)" style="opacity:var(--cloud-op)"/></g></g></g>
+      <g transform="translate(12,116) scale(.82)"><g class="c3"><g transform="translate(-29,-13)"><path d="M0,13 C0,4 7,-2 15,0 C19,-10 35,-12 41,-2 C51,-4 59,4 57,13 Z" fill="var(--cloud)" style="opacity:var(--cloud-op)"/></g></g></g>
+
+      <!-- BIRDS -->
+      <g class="birds" style="opacity:var(--bird-op)" fill="none" stroke="#575c69" stroke-width="1.8" stroke-linecap="round">
+        <path d="M118,92 q4,-4.5 8,0 q4,-4.5 8,0"/>
+        <path d="M144,80 q3.4,-3.8 6.8,0 q3.4,-3.8 6.8,0"/>
+        <path d="M98,108 q3,-3.4 6,0 q3,-3.4 6,0"/>
+      </g>
+
+<!-- ══════════ PLACE: CAFE ══════════ -->
+      <g class="place place-cafe">
+        <path d="M0,288 C40,260 82,256 122,276 C162,296 200,268 246,264 C296,260 330,284 390,272 L390,410 L0,410 Z" fill="var(--hill-far)"/>
+        <path d="M0,312 C60,296 110,308 170,304 C230,300 300,312 390,298 L390,410 L0,410 Z" fill="var(--hill-mid)"/>
+        <path d="M0,340 C70,328 140,342 220,336 C290,331 340,340 390,334 L390,410 L0,410 Z" fill="var(--grass)"/>
+        <path d="M0,400 C70,388 150,396 230,386 C300,378 350,386 390,380 L390,410 L0,410 Z" fill="var(--path)"/>
+        <g fill="var(--path-dark)" opacity=".5">
+          <ellipse cx="56" cy="401" rx="11" ry="2.6"/><ellipse cx="126" cy="397" rx="13" ry="2.8"/>
+          <ellipse cx="206" cy="392" rx="13" ry="2.8"/><ellipse cx="284" cy="387" rx="11" ry="2.6"/>
+          <ellipse cx="342" cy="391" rx="10" ry="2.4"/>
+        </g>
+        <!-- grass tufts -->
+        <g fill="none" stroke="var(--grass-dark)" stroke-width="2" stroke-linecap="round">
+          <path d="M140,392 q1,-8 5,-11 M145,392 q0,-7 4,-10 M150,392 q1,-6 5,-8"/>
+          <path d="M170,350 q1,-7 4,-9 M174,350 q0,-6 4,-8"/>
+          <path d="M6,358 q1,-7 4,-9 M10,358 q0,-6 4,-8"/>
+        </g>
+
+        <!-- CAFE BUILDING -->
+        <g>
+          <ellipse cx="72" cy="376" rx="82" ry="8" fill="#000" opacity=".1"/>
+          <rect x="-8" y="166" width="158" height="208" rx="5" fill="var(--wall)"/>
+          <rect x="-8" y="352" width="158" height="22" rx="3" fill="var(--wall-shade)" opacity=".8"/>
+          <!-- roof -->
+          <path d="M-22,178 L74,112 L172,178 Z" fill="var(--roof)" stroke="var(--roof)" stroke-width="10" stroke-linejoin="round"/>
+          <path d="M-22,178 L172,178" stroke="var(--roof-dark)" stroke-width="7" stroke-linecap="round"/>
+          <path d="M22,160 Q74,130 126,160" stroke="var(--roof-dark)" stroke-width="2" fill="none" opacity=".35"/>
+          <path d="M-2,174 Q74,146 150,174" stroke="var(--roof-dark)" stroke-width="2" fill="none" opacity=".3"/>
+          <rect x="114" y="94" width="20" height="46" rx="3" fill="var(--roof-dark)"/>
+          <rect x="110" y="90" width="28" height="9" rx="3" fill="var(--roof)"/>
+          <g class="smoke" style="opacity:var(--smoke-op)" fill="var(--cloud)">
+            <circle cx="124" cy="84" r="4"/><circle cx="129" cy="74" r="5"/><circle cx="121" cy="64" r="6"/>
+          </g>
+          <!-- attic window -->
+          <circle cx="74" cy="146" r="8.5" fill="var(--win)" stroke="var(--frame)" stroke-width="3"/>
+          <path d="M74,138 v16 M66,146 h16" stroke="var(--frame)" stroke-width="1.6" opacity=".7"/>
+          <!-- awning -->
+          <g clip-path="url(#awnClip)">
+            <rect x="-8" y="184" width="19.4" height="26" fill="var(--awn-a)"/>
+            <rect x="11.4" y="184" width="19.4" height="26" fill="var(--awn-b)"/>
+            <rect x="30.8" y="184" width="19.4" height="26" fill="var(--awn-a)"/>
+            <rect x="50.2" y="184" width="19.4" height="26" fill="var(--awn-b)"/>
+            <rect x="69.6" y="184" width="19.4" height="26" fill="var(--awn-a)"/>
+            <rect x="89" y="184" width="19.4" height="26" fill="var(--awn-b)"/>
+          </g>
+          <g fill="var(--awn-a)">
+            <circle cx="1.7" cy="208" r="9.5"/><circle cx="40.5" cy="208" r="9.5"/><circle cx="79.3" cy="208" r="9.5"/>
+          </g>
+          <g fill="var(--awn-b)">
+            <circle cx="21.1" cy="208" r="9.5"/><circle cx="59.9" cy="208" r="9.5"/><circle cx="98.7" cy="208" r="9.5"/>
+          </g>
+          <!-- window glow -->
+          <rect x="4" y="214" width="104" height="102" rx="18" fill="#ffdf9a" filter="url(#blur10)" style="opacity:var(--spill-op)"/>
+          <!-- window interior -->
+          <g clip-path="url(#winClip)">
+            <rect x="12" y="222" width="88" height="86" fill="url(#winGrad)"/>
+            <path d="M20,246 H92" stroke="#c9a05d" stroke-width="2" opacity=".35"/>
+            <rect x="24" y="236" width="7" height="10" rx="2" fill="#fff6de" opacity=".8"/>
+            <rect x="34" y="239" width="6" height="7" rx="2" fill="#fff6de" opacity=".7"/>
+            <rect x="84" y="235" width="7" height="11" rx="2" fill="#fff6de" opacity=".8"/>
+            <polygon points="16,222 30,222 14,308 12,308" fill="#fff" opacity=".16"/>
+            <polygon points="42,222 50,222 28,308 20,308" fill="#fff" opacity=".1"/>
+          </g>
+          <rect x="12" y="222" width="88" height="86" rx="12" fill="none" stroke="var(--frame)" stroke-width="5.5"/>
+          <rect x="4" y="303" width="104" height="11" rx="5" fill="var(--frame)"/>
+          <path d="M10,305.8 H102" stroke="#fff" stroke-width="1.4" opacity=".14"/>
+          <!-- flower box -->
+          <rect x="18" y="314" width="72" height="12" rx="5" fill="var(--wood-dark)"/>
+          <g>
+            <circle cx="26" cy="313" r="4" fill="var(--leaf2)"/><circle cx="42" cy="313" r="4" fill="var(--leaf2)"/>
+            <circle cx="58" cy="313" r="4" fill="var(--leaf2)"/><circle cx="74" cy="313" r="4" fill="var(--leaf2)"/>
+            <circle cx="28" cy="309" r="3.2" fill="#f7a8b8"/><circle cx="44" cy="308" r="3.2" fill="#ffd76b"/>
+            <circle cx="60" cy="309" r="3.2" fill="#fff6ee"/><circle cx="76" cy="309" r="3.2" fill="#f7a8b8"/>
+          </g>
+          <!-- door -->
+          <path d="M108,372 L108,282 Q108,266 126,266 Q144,266 144,282 L144,372 Z" fill="var(--door)"/>
+          <path d="M113,370 L113,284 Q113,271 126,271 Q139,271 139,284 L139,370" fill="none" stroke="var(--door-dark)" stroke-width="1.6" opacity=".7"/>
+          <circle cx="126" cy="291" r="8.5" fill="var(--win)" stroke="var(--frame)" stroke-width="2.5"/>
+          <circle cx="136" cy="324" r="2.6" fill="#f2cf7a"/>
+          <rect x="102" y="370" width="46" height="8" rx="3" fill="var(--wall-shade)"/>
+          <!-- spill pools -->
+          <ellipse cx="60" cy="376" rx="56" ry="10" fill="#ffe0a0" filter="url(#blur10)" style="opacity:var(--spill-op)"/>
+          <ellipse cx="126" cy="388" rx="22" ry="7" fill="#ffe0a0" filter="url(#blur10)" style="opacity:var(--spill-op)"/>
+          <!-- snow caps -->
+          <g class="snow-only" fill="none" stroke="#fbfdff" stroke-width="6" stroke-linecap="round" stroke-linejoin="round">
+            <path d="M-16,172 L74,112 L166,172"/>
+            <path d="M1,185 H99"/>
+            <path d="M5,303 H107" stroke-width="4.5"/>
+            <path d="M17,314 H91" stroke-width="4"/>
+          </g>
+          <rect class="snow-only" x="109" y="86" width="30" height="7" rx="3.5" fill="#fbfdff"/>
+          <ellipse class="snow-only" cx="126" cy="266" rx="20" ry="4" fill="#fbfdff"/>
+        </g>
+
+        <!-- TREE -->
+        <g>
+          <path d="M282,356 C280,330 284,304 280,270 L296,270 C293,304 297,330 298,356 Z" fill="var(--trunk)"/>
+          <path d="M284,294 Q272,282 262,272" stroke="var(--trunk)" stroke-width="6" stroke-linecap="round" fill="none"/>
+          <ellipse cx="290" cy="356" rx="15" ry="5" fill="var(--trunk-dark)"/>
+          <g class="canopy" style="transform-box:view-box;transform-origin:288px 290px">
+            <ellipse cx="250" cy="222" rx="46" ry="30" fill="var(--leaf1)"/>
+            <ellipse cx="326" cy="220" rx="46" ry="30" fill="var(--leaf1)"/>
+            <ellipse cx="288" cy="190" rx="58" ry="44" fill="var(--leaf2)"/>
+            <ellipse cx="246" cy="192" rx="34" ry="28" fill="var(--leaf2)"/>
+            <ellipse cx="330" cy="196" rx="34" ry="28" fill="var(--leaf2)"/>
+            <ellipse cx="272" cy="170" rx="26" ry="20" fill="var(--leaf3)" opacity=".8"/>
+            <ellipse cx="312" cy="176" rx="20" ry="15" fill="var(--leaf3)" opacity=".7"/>
+            <circle cx="236" cy="214" r="3" fill="var(--leaf1)"/><circle cx="346" cy="206" r="2.5" fill="var(--leaf1)"/>
+            <circle cx="300" cy="224" r="3" fill="var(--leaf1)"/><circle cx="262" cy="236" r="2.5" fill="var(--leaf1)"/>
+          </g>
+          <g class="snow-only" fill="#fbfdff">
+            <ellipse cx="288" cy="150" rx="42" ry="9"/><ellipse cx="246" cy="168" rx="2" ry="1"/>
+            <ellipse cx="246" cy="168" rx="18" ry="6"/><ellipse cx="330" cy="174" rx="18" ry="6"/>
+          </g>
+        </g>
+
+        <!-- STREET LAMP -->
+        <g>
+          <ellipse cx="176" cy="358" rx="36" ry="8" fill="var(--bulb)" filter="url(#blur6)" style="opacity:var(--pool-op)"/>
+          <circle cx="176" cy="228" r="34" fill="var(--bulb)" filter="url(#blur16)" style="opacity:var(--glow-op)"/>
+          <rect x="157" y="232" width="5" height="122" rx="2.5" fill="var(--metal)"/>
+          <rect x="149" y="352" width="21" height="7" rx="3" fill="var(--metal)"/>
+          <path d="M159.5,234 C159.5,218 168,212 176,212" stroke="var(--metal)" stroke-width="5" stroke-linecap="round" fill="none"/>
+          <path d="M164,224 L188,224 L183,206 L169,206 Z" fill="var(--metal)" stroke-linejoin="round"/>
+          <circle cx="176" cy="226" r="5.5" fill="var(--bulb)"/>
+        </g>
+
+        <!-- CABIN (right) -->
+        <g>
+          <ellipse cx="348" cy="372" rx="56" ry="8" fill="#000" opacity=".1"/>
+          <rect x="302" y="264" width="96" height="106" rx="6" fill="var(--wall2)"/>
+          <path d="M288,270 L350,218 L412,270 Z" fill="var(--roof2)" stroke="var(--roof2)" stroke-width="10" stroke-linejoin="round"/>
+          <path d="M288,270 L412,270" stroke="var(--roof2-dark)" stroke-width="6" stroke-linecap="round"/>
+          <path d="M320,256 Q350,238 380,256" stroke="var(--roof2-dark)" stroke-width="2" fill="none" opacity=".35"/>
+          <!-- nook window interior -->
+          <rect x="310" y="282" width="72" height="62" rx="12" fill="var(--nook)" stroke="var(--frame)" stroke-width="5"/>
+          <g clip-path="url(#nookClip)">
+            <rect x="310" y="282" width="72" height="62" fill="url(#nookGrad)"/>
+            <path d="M316,296 H348" stroke="var(--frame)" stroke-width="2" opacity=".35"/>
+            <rect x="318" y="286" width="4" height="10" rx="1" fill="#d9b98a" opacity=".8"/>
+            <rect x="324" y="288" width="4" height="8" rx="1" fill="#e7c9a0" opacity=".8"/>
+            <rect x="330" y="285" width="4" height="11" rx="1" fill="#cda882" opacity=".8"/>
+            <!-- plant (always visible) -->
+            <path d="M315,328 h14 l-2,9 h-10 z" fill="#c98d6c"/>
+            <ellipse cx="322" cy="322" rx="5" ry="7" fill="var(--leaf2)"/>
+            <ellipse cx="318" cy="324" rx="3" ry="5" fill="var(--leaf1)"/>
+            <ellipse cx="326" cy="324" rx="3" ry="5" fill="var(--leaf1)"/>
+            <polygon points="314,282 330,282 312,344 310,344" fill="#fff" opacity=".18"/>
+            <polygon points="338,282 344,282 324,344 318,344" fill="#fff" opacity=".1"/>
+          </g>
+          <g class="nook">
+            <g clip-path="url(#nookClip)">
+              <!-- lamp -->
+              <rect x="363" y="332" width="10" height="4" rx="2" fill="#8a6a52"/>
+              <path d="M368,332 V314" stroke="#8a6a52" stroke-width="2"/>
+              <path d="M360,314 L376,314 L372,303 L364,303 Z" fill="#d99b6c" stroke-linejoin="round"/>
+              <circle cx="368" cy="316" r="4" fill="var(--bulb)"/>
+              <circle class="lamp-glow" cx="368" cy="316" r="22" fill="var(--bulb)" filter="url(#blur10)"/>
+              <!-- awake binu (day snow) -->
+              <g class="nook-awake">
+                <circle cx="340" cy="314" r="10.5" fill="#f0a9a0"/>
+                <circle cx="331" cy="308" r="3.6" fill="#f0a9a0"/><circle cx="349" cy="308" r="3.6" fill="#f0a9a0"/>
+                <circle cx="340" cy="314.5" r="9.2" fill="#ffe2c9"/>
+                <path d="M331,314 C331,306 335,303 340,303 C345,303 349,306 349,314 C346,310.5 343,309.5 340,309.5 C337,309.5 334,310.5 331,314 Z" fill="#f0a9a0"/>
+                <g transform="translate(340,314) scale(.66) translate(0,-1)"><g id="maskCloudSmall"></g></g>
+                <circle cx="337" cy="313.5" r="1.4" fill="#3a2a20"/><circle cx="343" cy="313.5" r="1.4" fill="#3a2a20"/>
+                <ellipse cx="334.5" cy="317.8" rx="1.8" ry="1.1" fill="#f6a996" opacity=".7"/><ellipse cx="345.5" cy="317.8" rx="1.8" ry="1.1" fill="#f6a996" opacity=".7"/>
+                <path d="M328,332 Q340,324 352,332 L354,346 H326 Z" fill="#bfe0cf"/>
+                <circle cx="333" cy="336" r="2.4" fill="#ffe2c9"/><circle cx="347" cy="336" r="2.4" fill="#ffe2c9"/>
+              </g>
+              <!-- asleep binu (night) -->
+              <g class="nook-asleep">
+                <ellipse cx="328" cy="329" rx="9" ry="4.5" fill="#fff2e4"/>
+                <circle cx="337" cy="321" r="9.5" fill="#ffe2c9"/>
+                <path d="M327.5,320 C327,311.5 332,308 337.5,308 C343.5,308 347.5,312 347,320 C344,316 341,315 337.5,315 C334,315 331,316 327.5,320 Z" fill="#f0a9a0"/>
+                <circle cx="330" cy="312" r="3.4" fill="#f0a9a0"/><circle cx="345" cy="312" r="3.4" fill="#f0a9a0"/>
+                <path d="M333.5,321.5 Q335.5,323.6 337.5,321.5 M340,321.5 Q342,323.6 344,321.5" stroke="#3a2a20" stroke-width="1.5" fill="none" stroke-linecap="round"/>
+                <ellipse cx="332" cy="325.5" rx="2" ry="1.2" fill="#f6a996" opacity=".7"/>
+                <path d="M322,328 Q344,319 366,328 L368,344 Q346,350 324,344 Z" fill="#8ea6dd"/>
+                <path d="M324,338 Q346,343 366,338" stroke="#758fd0" stroke-width="1.6" fill="none" opacity=".7"/>
+                <text class="zzz" x="351" y="307" font-size="11" font-weight="900" fill="#fff6d8" font-family="sans-serif">z</text>
+                <text class="zzz z2" x="358" y="300" font-size="13" font-weight="900" fill="#fff6d8" font-family="sans-serif">z</text>
+              </g>
+            </g>
+          </g>
+          <g class="snow-only" fill="none" stroke="#fbfdff" stroke-width="6" stroke-linecap="round" stroke-linejoin="round">
+            <path d="M293,268 L350,220 L407,268"/>
+            <path d="M310,282 H382" stroke-width="4.5"/>
+          </g>
+        </g>
+
+        <!-- BENCH -->
+        <g>
+          <ellipse cx="224" cy="357" rx="58" ry="6" fill="#000" opacity=".1"/>
+          <rect x="176" y="298" width="98" height="24" rx="7" fill="var(--wood)"/>
+          <path d="M182,306 H268 M182,313.5 H268" stroke="var(--wood-dark)" stroke-width="1.5" opacity=".5"/>
+          <rect x="170" y="322" width="110" height="12" rx="5" fill="var(--wood)"/>
+          <rect x="170" y="331" width="110" height="5" rx="2.5" fill="var(--wood-dark)"/>
+          <rect x="178" y="334" width="7" height="24" rx="3" fill="var(--wood-dark)"/>
+          <rect x="265" y="334" width="7" height="24" rx="3" fill="var(--wood-dark)"/>
+          <rect class="snow-only" x="176" y="294" width="98" height="6" rx="3" fill="#fbfdff"/>
+        </g>
+
+        <!-- LUNA on bench -->
+
+        <!-- GARDEN + BINU -->
+        <g class="garden">
+          <g transform="translate(318,398)">
+            <ellipse cx="42" cy="10" rx="27" ry="4" fill="var(--grass-dark)" opacity=".55"/>
+            <g class="flower f1">
+              <path d="M34,10 Q32,1 35,-6" stroke="#5f8f58" stroke-width="2" fill="none" stroke-linecap="round"/>
+              <circle cx="35" cy="-10" r="4.4" fill="#f7a8b8"/><circle cx="35" cy="-10" r="1.8" fill="#fff2c2"/>
+              <ellipse cx="31" cy="3" rx="4" ry="2" fill="#6fa066" transform="rotate(-24 31 3)"/>
+            </g>
+            <g class="flower f2">
+              <path d="M43,10 Q42,0 44,-8" stroke="#5f8f58" stroke-width="2" fill="none" stroke-linecap="round"/>
+              <circle cx="44" cy="-12" r="4.6" fill="#ffd76b"/><circle cx="44" cy="-12" r="1.8" fill="#fff6e0"/>
+              <ellipse cx="48" cy="2" rx="4" ry="2" fill="#6fa066" transform="rotate(20 48 2)"/>
+            </g>
+            <g class="flower f3">
+              <path d="M52,10 Q51,2 53,-5" stroke="#5f8f58" stroke-width="2" fill="none" stroke-linecap="round"/>
+              <path d="M49.5,-5 L53,-12 L56.5,-5 Q53,0 49.5,-5 Z" fill="#fff6ee"/>
+              <ellipse cx="49" cy="4" rx="4" ry="2" fill="#6fa066" transform="rotate(-18 49 4)"/>
+            </g>
+          </g>
+        </g>
+
+        <!-- SOL walking -->
+        <g class="sol-mover" style="--walk:118px">
+          <g class="sol-face" style="transform-origin:128px 396px">
+          </g>
+        </g>
+
+        <!-- butterflies (clear, not night) -->
+        <g class="clear-day-only" style="display:none">
+          <g transform="translate(360,362)"><g class="butterfly">
+            <path d="M0,0 C-6,-8 -12,-6 -10,0 C-12,6 -6,8 0,0 Z" fill="#ffd27a"/>
+            <path d="M0,0 C6,-8 12,-6 10,0 C12,6 6,8 0,0 Z" fill="#ffe09a"/>
+          </g></g>
+        </g>
+        <g class="cast" data-cast="cafe"></g>
+      </g>
+
+<!-- ══════════ PLACE: SEA ══════════ -->
+      <g class="place place-sea">
+        <path d="M14,216 Q44,192 80,203 Q100,197 118,216 Z" fill="var(--hill-far)"/>
+        <path d="M328,216 Q352,200 378,216 Z" fill="var(--hill-far)"/>
+        <rect x="0" y="214" width="390" height="136" fill="url(#seaGrad)"/>
+        <rect x="0" y="214" width="390" height="2.5" fill="var(--sea3)" opacity=".85"/>
+        <!-- sail boat -->
+        <g>
+          <path d="M108,232 L130,232 L126,237 L112,237 Z" fill="var(--metal)"/>
+          <path d="M119,230 V218 L129,228 Z" fill="#fff6e6" opacity=".92"/>
+        </g>
+        <!-- reflection -->
+        <g class="reflection">
+          <ellipse cx="266" cy="229" rx="28" ry="4" fill="var(--refl)" opacity=".8"/>
+          <rect x="240" y="239" width="52" height="3" rx="1.5" fill="var(--refl)" opacity=".65"/>
+          <rect x="250" y="250" width="34" height="3" rx="1.5" fill="var(--refl)" opacity=".55"/>
+          <rect x="236" y="262" width="60" height="3.5" rx="1.7" fill="var(--refl)" opacity=".5"/>
+          <rect x="252" y="276" width="30" height="3.5" rx="1.7" fill="var(--refl)" opacity=".45"/>
+          <rect x="242" y="292" width="50" height="4" rx="2" fill="var(--refl)" opacity=".4"/>
+          <rect x="256" y="310" width="24" height="4" rx="2" fill="var(--refl)" opacity=".35"/>
+          <rect x="246" y="328" width="42" height="4" rx="2" fill="var(--refl)" opacity=".3"/>
+        </g>
+        <!-- waves -->
+        <g fill="none" stroke="var(--sea3)" stroke-width="2" stroke-linecap="round" opacity=".55">
+          <path class="wave" d="M18,246 q10,-4 20,0 t20,0 t20,0"/>
+          <path class="wave" d="M110,238 q10,-4 20,0 t20,0"/>
+          <path class="wave" d="M308,252 q10,-4 20,0 t20,0 t20,0"/>
+          <path class="wave" d="M30,292 q10,-4 20,0 t20,0 t20,0 t20,0"/>
+          <path class="wave" d="M296,300 q10,-4 20,0 t20,0 t20,0"/>
+          <path class="wave" d="M130,318 q10,-4 20,0 t20,0 t20,0"/>
+          <path class="wave" d="M28,332 q10,-4 20,0 t20,0 t20,0"/>
+          <path class="wave" d="M300,336 q10,-4 20,0 t20,0 t20,0"/>
+        </g>
+        <!-- shore -->
+        <path d="M0,348 C70,338 150,352 230,344 C300,338 350,348 390,342 L390,410 L0,410 Z" fill="var(--sand)"/>
+        <path d="M0,348 C70,338 150,352 230,344 C300,338 350,348 390,342" stroke="var(--sea3)" stroke-width="4" fill="none" opacity=".6" stroke-linecap="round"/>
+        <path d="M0,360 C80,352 150,364 240,356 C310,350 350,360 390,354" stroke="var(--sand-dark)" stroke-width="2" fill="none" opacity=".6"/>
+        <g class="snow-only" fill="none" stroke="#fbfdff" stroke-width="12" stroke-linecap="round" opacity=".9">
+          <path d="M0,348 C70,338 150,352 230,344 C300,338 350,348 390,342"/>
+        </g>
+        <!-- pier -->
+        <g>
+          <ellipse cx="68" cy="378" rx="54" ry="6" fill="#000" opacity=".1"/>
+          <rect x="16" y="318" width="104" height="12" rx="4" fill="var(--wood)"/>
+          <rect x="16" y="328" width="104" height="5" rx="2" fill="var(--wood-dark)"/>
+          <path d="M32,318 v12 M48,318 v12 M64,318 v12 M80,318 v12 M96,318 v12" stroke="var(--wood-dark)" stroke-width="1.5" opacity=".5"/>
+          <rect x="26" y="332" width="8" height="44" rx="3" fill="var(--wood-dark)"/>
+          <rect x="102" y="332" width="8" height="44" rx="3" fill="var(--wood-dark)"/>
+          <rect class="snow-only" x="16" y="314" width="104" height="6" rx="3" fill="#fbfdff"/>
+        </g>
+        <!-- bench right -->
+        <g>
+          <ellipse cx="340" cy="370" rx="52" ry="6" fill="#000" opacity=".1"/>
+          <rect x="300" y="318" width="82" height="11" rx="5" fill="var(--wood)"/>
+          <rect x="296" y="336" width="90" height="10" rx="4" fill="var(--wood)"/>
+          <rect x="296" y="344" width="90" height="4" rx="2" fill="var(--wood-dark)"/>
+          <rect x="304" y="348" width="6" height="22" rx="2.5" fill="var(--wood-dark)"/>
+          <rect x="372" y="348" width="6" height="22" rx="2.5" fill="var(--wood-dark)"/>
+          <rect class="snow-only" x="300" y="314" width="82" height="5" rx="2.5" fill="#fbfdff"/>
+        </g>
+        <!-- lantern post -->
+        <g>
+          <rect x="378" y="266" width="4" height="84" rx="2" fill="var(--metal)"/>
+          <path d="M380,268 Q380,258 371,258" stroke="var(--metal)" stroke-width="3.5" stroke-linecap="round" fill="none"/>
+          <rect x="360" y="262" width="17" height="21" rx="6" fill="var(--bulb)" stroke="var(--frame)" stroke-width="2.5"/>
+          <rect x="365" y="257" width="7" height="6" rx="2" fill="var(--frame)"/>
+          <circle cx="368.5" cy="272" r="36" fill="var(--bulb)" filter="url(#blur16)" style="opacity:var(--glow-op)"/>
+          <ellipse cx="368" cy="362" rx="26" ry="6" fill="var(--bulb)" filter="url(#blur6)" style="opacity:var(--pool-op)"/>
+        </g>
+        <!-- shells & starfish -->
+        <g fill="var(--sand-dark)">
+          <ellipse cx="160" cy="392" rx="5" ry="3"/><ellipse cx="212" cy="399" rx="4" ry="2.4"/>
+          <ellipse cx="258" cy="392" rx="4.5" ry="2.6"/><ellipse cx="92" cy="396" rx="4" ry="2.4"/>
+        </g>
+        <path d="M146,368 l2.6,5.4 5.8,.7 -4.3,4 1.1,5.8 -5.2,-2.9 -5.2,2.9 1.1,-5.8 -4.3,-4 5.8,-.7 z" fill="var(--awn-a)" opacity=".9"/>
+        <!-- beach grass -->
+        <g fill="none" stroke="var(--grass-dark)" stroke-width="2" stroke-linecap="round">
+          <path d="M22,368 q2,-10 7,-13 M27,368 q0,-8 5,-11 M32,368 q2,-7 6,-9"/>
+          <path d="M276,376 q2,-9 6,-11 M281,376 q0,-7 4,-9"/>
+          <path d="M16,398 q2,-8 6,-10 M21,398 q0,-7 4,-8"/>
+        </g>
+
+        <!-- characters -->
+        <g class="sol-mover" style="--walk:108px">
+          <g class="sol-face" style="transform-origin:66px 394px">
+          </g>
+        </g>
+        <g class="cast" data-cast="sea"></g>
+      </g>
+
+<!-- ══════════ PLACE: FOREST ══════════ -->
+      <g class="place place-forest">
+        <path d="M0,328 C70,316 140,330 220,322 C290,316 360,330 390,322 L390,410 L0,410 Z" fill="var(--grass)"/>
+        <path d="M50,410 C98,386 168,378 236,364 C290,352 326,344 350,330" stroke="var(--path)" stroke-width="24" stroke-linecap="round" fill="none" opacity=".9"/>
+        <!-- back trunks -->
+        <g fill="var(--trunk-dark)" opacity=".3">
+          <rect x="98" y="110" width="13" height="222" rx="5"/>
+          <rect x="150" y="70" width="16" height="262" rx="6"/>
+          <rect x="204" y="120" width="11" height="212" rx="5"/>
+          <rect x="246" y="90" width="15" height="242" rx="5"/>
+          <rect x="366" y="100" width="15" height="232" rx="5"/>
+        </g>
+        <!-- top canopy framing -->
+        <g fill="var(--leaf1)">
+          <ellipse cx="20" cy="40" rx="82" ry="52"/>
+          <ellipse cx="112" cy="24" rx="74" ry="42"/>
+          <ellipse cx="186" cy="10" rx="50" ry="28"/>
+          <ellipse cx="368" cy="22" rx="44" ry="30"/>
+          <ellipse cx="384" cy="72" rx="26" ry="38"/>
+        </g>
+        <g fill="var(--leaf2)" opacity=".92">
+          <ellipse cx="40" cy="22" rx="44" ry="26"/>
+          <ellipse cx="126" cy="10" rx="38" ry="20"/>
+          <ellipse cx="372" cy="10" rx="26" ry="15"/>
+        </g>
+        <g fill="var(--leaf3)" opacity=".65">
+          <ellipse cx="68" cy="12" rx="22" ry="12"/>
+          <ellipse cx="150" cy="4" rx="18" ry="9"/>
+        </g>
+        <!-- left big trunk -->
+        <g>
+          <path d="M42,346 C44,300 40,240 46,150 L72,150 C76,240 70,300 74,346 Z" fill="var(--trunk)"/>
+          <path d="M46,150 C40,120 30,96 20,80" stroke="var(--trunk)" stroke-width="10" stroke-linecap="round" fill="none"/>
+          <path d="M72,162 C82,138 96,124 112,114" stroke="var(--trunk)" stroke-width="9" stroke-linecap="round" fill="none"/>
+          <path d="M58,330 C56,280 58,230 58,180" stroke="var(--trunk-dark)" stroke-width="3" opacity=".35" fill="none"/>
+          <ellipse cx="58" cy="344" rx="24" ry="7" fill="var(--trunk-dark)"/>
+        </g>
+        <!-- right big trunk & canopy -->
+        <g>
+          <path d="M314,344 C316,290 312,230 318,128 L344,128 C348,230 342,290 346,344 Z" fill="var(--trunk)"/>
+          <path d="M330,190 C334,170 346,152 360,144" stroke="var(--trunk)" stroke-width="9" stroke-linecap="round" fill="none"/>
+          <path d="M330,332 C328,280 330,230 332,180" stroke="var(--trunk-dark)" stroke-width="3" opacity=".35" fill="none"/>
+          <ellipse cx="330" cy="342" rx="24" ry="7" fill="var(--trunk-dark)"/>
+        </g>
+        <g class="canopy" style="transform-box:view-box;transform-origin:330px 330px">
+          <ellipse cx="352" cy="56" rx="62" ry="46" fill="var(--leaf1)"/>
+          <ellipse cx="332" cy="34" rx="32" ry="20" fill="var(--leaf2)"/>
+          <ellipse cx="374" cy="92" rx="28" ry="30" fill="var(--leaf1)"/>
+          <ellipse cx="352" cy="44" rx="18" ry="11" fill="var(--leaf3)" opacity=".6"/>
+        </g>
+        <ellipse cx="6" cy="274" rx="32" ry="46" fill="var(--leaf1)"/>
+        <ellipse cx="2" cy="240" rx="22" ry="26" fill="var(--leaf2)" opacity=".9"/>
+        <ellipse cx="386" cy="252" rx="24" ry="40" fill="var(--leaf1)"/>
+        <!-- hanging lantern -->
+        <path d="M72,208 Q102,196 132,196" stroke="var(--trunk)" stroke-width="7" stroke-linecap="round" fill="none"/>
+        <line x1="124" y1="198" x2="124" y2="222" stroke="var(--frame)" stroke-width="1.8"/>
+        <g>
+          <circle cx="124" cy="234" r="28" fill="var(--bulb)" filter="url(#blur16)" style="opacity:var(--glow-op)"/>
+          <ellipse cx="124" cy="354" rx="28" ry="7" fill="var(--bulb)" filter="url(#blur6)" style="opacity:var(--pool-op)"/>
+          <rect x="114" y="222" width="20" height="24" rx="7" fill="var(--bulb)" stroke="var(--frame)" stroke-width="2.5"/>
+          <rect x="119" y="217" width="10" height="6" rx="2" fill="var(--frame)"/>
+        </g>
+        <!-- bench -->
+        <g>
+          <ellipse cx="186" cy="356" rx="60" ry="6" fill="#000" opacity=".1"/>
+          <rect x="128" y="304" width="116" height="26" rx="8" fill="var(--wood)"/>
+          <path d="M136,312.5 H236 M136,321 H236" stroke="var(--wood-dark)" stroke-width="1.6" opacity=".5"/>
+          <rect x="122" y="330" width="128" height="13" rx="5" fill="var(--wood)"/>
+          <rect x="122" y="339" width="128" height="5" rx="2.5" fill="var(--wood-dark)"/>
+          <rect x="132" y="342" width="8" height="26" rx="3" fill="var(--wood-dark)"/>
+          <rect x="232" y="342" width="8" height="26" rx="3" fill="var(--wood-dark)"/>
+          <rect class="snow-only" x="128" y="299" width="116" height="6" rx="3" fill="#fbfdff"/>
+        </g>
+        <!-- luna on bench -->
+        <!-- stump with moka -->
+        <g>
+          <ellipse cx="336" cy="370" rx="32" ry="9" fill="var(--trunk-dark)"/>
+          <path d="M310,368 C310,352 312,344 314,338 L358,338 C360,344 362,354 362,368 Z" fill="var(--trunk)"/>
+          <ellipse cx="336" cy="338" rx="24" ry="8" fill="var(--wood)" stroke="var(--wood-dark)" stroke-width="1.5"/>
+          <ellipse cx="336" cy="338" rx="14" ry="4.5" fill="none" stroke="var(--wood-dark)" stroke-width="1.2" opacity=".6"/>
+          <ellipse cx="320" cy="345" rx="8" ry="3" fill="var(--leaf2)" opacity=".9"/>
+          <rect class="snow-only" x="314" y="334" width="44" height="6" rx="3" fill="#fbfdff"/>
+        </g>
+        <!-- mat + sprouts + binu -->
+        <g>
+          <rect x="236" y="382" width="80" height="21" rx="9" fill="var(--awn-b)"/>
+          <path d="M256,382 V403 M276,382 V403 M296,382 V403 M244,392.5 H308" stroke="var(--awn-a)" stroke-width="1.6" opacity=".4"/>
+          <rect class="snow-only" x="236" y="379" width="80" height="6" rx="3" fill="#fbfdff"/>
+        </g>
+        <g>
+          <!-- mushrooms / sprouts -->
+          <g class="flower f1">
+            <path d="M298,398 Q297,392 299,388" stroke="#f3e7d2" stroke-width="3.4" stroke-linecap="round" fill="none"/>
+            <path d="M291,388 Q299,378 307,388 Z" fill="var(--awn-a)"/>
+            <circle cx="296" cy="385.5" r="1.2" fill="#fff8ee"/><circle cx="301" cy="384.5" r="1.1" fill="#fff8ee"/>
+          </g>
+          <g class="flower f2">
+            <path d="M310,399 Q309,394 311,391" stroke="#f3e7d2" stroke-width="3" stroke-linecap="round" fill="none"/>
+            <path d="M304.5,391 Q311,383 317.5,391 Z" fill="#e98f76"/>
+            <circle cx="309" cy="389" r="1" fill="#fff8ee"/><circle cx="313.5" cy="388.4" r="1" fill="#fff8ee"/>
+          </g>
+          <g class="flower f3">
+            <path d="M322,399 Q322,395 323,393" stroke="#5f8f58" stroke-width="1.8" fill="none" stroke-linecap="round"/>
+            <circle cx="323" cy="391" r="2.8" fill="#fff6ee"/><circle cx="323" cy="391" r="1" fill="#ffd76b"/>
+          </g>
+        </g>
+        <!-- sol walking -->
+        <g class="sol-mover" style="--walk:132px">
+          <g class="sol-face" style="transform-origin:74px 380px">
+          </g>
+        </g>
+        <!-- ferns & tufts -->
+        <g fill="none" stroke="var(--grass-dark)" stroke-width="2" stroke-linecap="round">
+          <path d="M26,388 q2,-11 8,-14 M32,388 q0,-9 5,-12 M38,388 q2,-8 7,-10"/>
+          <path d="M94,362 q2,-9 6,-11 M99,362 q0,-7 4,-9"/>
+          <path d="M210,352 q2,-8 6,-10 M215,352 q0,-6 4,-8"/>
+          <path d="M368,390 q2,-10 7,-12 M373,390 q0,-8 4,-10"/>
+        </g>
+        <g fill="#fff6ee">
+          <circle cx="106" cy="354" r="2.6"/><circle cx="112" cy="357" r="2.2"/>
+          <circle cx="30" cy="376" r="2.4"/><circle cx="20" cy="380" r="2"/>
+        </g>
+        <!-- snow on canopy -->
+        <g class="snow-only" fill="#fbfdff">
+          <ellipse cx="120" cy="12" rx="52" ry="10"/><ellipse cx="40" cy="26" rx="44" ry="10"/>
+          <ellipse cx="352" cy="40" rx="42" ry="9"/><ellipse cx="374" cy="90" rx="20" ry="8"/>
+        </g>
+        <g class="cast" data-cast="forest"></g>
+      </g>
+
+<!-- ══════════ PLACE: ROOFTOP ══════════ -->
+      <g class="place place-rooftop">
+        <!-- back skyline -->
+        <g fill="var(--city)">
+          <rect x="-4" y="206" width="34" height="66"/>
+          <rect x="24" y="176" width="26" height="96" rx="2"/>
+          <rect x="54" y="214" width="26" height="58"/>
+          <rect x="80" y="168" width="30" height="104" rx="2"/>
+          <rect x="112" y="200" width="22" height="72"/>
+          <rect x="136" y="150" width="30" height="122" rx="2"/>
+          <rect x="168" y="188" width="24" height="84"/>
+          <rect x="194" y="170" width="26" height="102"/>
+          <rect x="222" y="206" width="22" height="66"/>
+          <rect x="246" y="156" width="28" height="116" rx="2"/>
+          <rect x="276" y="190" width="24" height="82"/>
+          <rect x="302" y="174" width="26" height="98" rx="2"/>
+          <rect x="330" y="208" width="22" height="64"/>
+          <rect x="354" y="184" width="26" height="88"/>
+          <rect x="382" y="200" width="14" height="72"/>
+        </g>
+        <g id="cityWindows" style="opacity:var(--citywin-op)"></g>
+        <ellipse cx="195" cy="266" rx="190" ry="30" fill="var(--bulb)" opacity=".35" filter="url(#blur16)" style="opacity:calc(var(--citywin-op) * .45)"/>
+        <!-- front skyline -->
+        <g fill="var(--city-dark)">
+          <rect x="10" y="232" width="40" height="40"/>
+          <rect x="58" y="222" width="34" height="50"/>
+          <rect x="100" y="240" width="44" height="32"/>
+          <rect x="152" y="226" width="36" height="46"/>
+          <rect x="196" y="238" width="40" height="34"/>
+          <rect x="244" y="224" width="34" height="48"/>
+          <rect x="286" y="236" width="42" height="36"/>
+          <rect x="336" y="228" width="44" height="44"/>
+        </g>
+        <!-- parapet -->
+        <rect x="0" y="266" width="390" height="34" fill="var(--parapet)"/>
+        <rect x="0" y="262" width="390" height="9" rx="3" fill="var(--parapet-dark)"/>
+        <path d="M0,284 H390" stroke="var(--parapet-dark)" stroke-width="1.6" opacity=".7"/>
+        <rect class="snow-only" x="0" y="258" width="390" height="7" rx="3" fill="#fbfdff"/>
+        <!-- floor -->
+        <rect x="0" y="300" width="390" height="110" fill="var(--floor)"/>
+        <path d="M0,300 H390" stroke="var(--floor-dark)" stroke-width="3" opacity=".8"/>
+        <g stroke="var(--floor-dark)" stroke-width="1.5" opacity=".45">
+          <path d="M0,322 H390"/><path d="M0,346 H390"/><path d="M0,372 H390"/><path d="M0,396 H390"/>
+        </g>
+        <!-- poles & string lights -->
+        <line x1="14" y1="148" x2="14" y2="304" stroke="var(--metal)" stroke-width="4" stroke-linecap="round"/>
+        <line x1="376" y1="136" x2="376" y2="304" stroke="var(--metal)" stroke-width="4" stroke-linecap="round"/>
+        <path d="M14,152 Q195,215 376,140" stroke="var(--frame)" stroke-width="2" fill="none"/>
+        <g>
+          <g transform="translate(52,172)"><circle r="9" fill="var(--bulb)" filter="url(#blur6)" style="opacity:var(--string-op)"/><circle cy="5" r="2.8" fill="#fff3c9" stroke="var(--frame)" stroke-width=".8"/></g>
+          <g transform="translate(88,180)"><circle r="9" fill="var(--bulb)" filter="url(#blur6)" style="opacity:var(--string-op)"/><circle cy="5" r="2.8" fill="#fff3c9" stroke="var(--frame)" stroke-width=".8"/></g>
+          <g transform="translate(123,185)"><circle r="9" fill="var(--bulb)" filter="url(#blur6)" style="opacity:var(--string-op)"/><circle cy="5" r="2.8" fill="#fff3c9" stroke="var(--frame)" stroke-width=".8"/></g>
+          <g transform="translate(159,188)"><circle r="9" fill="var(--bulb)" filter="url(#blur6)" style="opacity:var(--string-op)"/><circle cy="5" r="2.8" fill="#fff3c9" stroke="var(--frame)" stroke-width=".8"/></g>
+          <g transform="translate(195,188)"><circle r="9" fill="var(--bulb)" filter="url(#blur6)" style="opacity:var(--string-op)"/><circle cy="5" r="2.8" fill="#fff3c9" stroke="var(--frame)" stroke-width=".8"/></g>
+          <g transform="translate(231,185)"><circle r="9" fill="var(--bulb)" filter="url(#blur6)" style="opacity:var(--string-op)"/><circle cy="5" r="2.8" fill="#fff3c9" stroke="var(--frame)" stroke-width=".8"/></g>
+          <g transform="translate(267,180)"><circle r="9" fill="var(--bulb)" filter="url(#blur6)" style="opacity:var(--string-op)"/><circle cy="5" r="2.8" fill="#fff3c9" stroke="var(--frame)" stroke-width=".8"/></g>
+          <g transform="translate(302,172)"><circle r="9" fill="var(--bulb)" filter="url(#blur6)" style="opacity:var(--string-op)"/><circle cy="5" r="2.8" fill="#fff3c9" stroke="var(--frame)" stroke-width=".8"/></g>
+          <g transform="translate(338,162)"><circle r="9" fill="var(--bulb)" filter="url(#blur6)" style="opacity:var(--string-op)"/><circle cy="5" r="2.8" fill="#fff3c9" stroke="var(--frame)" stroke-width=".8"/></g>
+        </g>
+        <!-- planters -->
+        <g>
+          <rect x="18" y="306" width="76" height="26" rx="5" fill="var(--wood)"/>
+          <rect x="22" y="306" width="68" height="6" rx="3" fill="var(--floor-dark)"/>
+          <g fill="var(--leaf1)">
+            <ellipse cx="30" cy="294" rx="11" ry="12"/><ellipse cx="46" cy="288" rx="12" ry="14"/>
+            <ellipse cx="62" cy="296" rx="11" ry="11"/><ellipse cx="76" cy="292" rx="10" ry="11"/>
+          </g>
+          <g fill="var(--leaf2)">
+            <ellipse cx="34" cy="290" rx="5" ry="6"/><ellipse cx="50" cy="284" rx="5" ry="6"/><ellipse cx="66" cy="292" rx="4" ry="5"/>
+          </g>
+          <circle cx="40" cy="284" r="2.8" fill="#f7a8b8"/><circle cx="58" cy="286" r="2.8" fill="#ffd76b"/><circle cx="72" cy="288" r="2.6" fill="#fff6ee"/>
+        </g>
+        <g>
+          <rect x="300" y="310" width="76" height="26" rx="5" fill="var(--wood)"/>
+          <rect x="304" y="310" width="68" height="6" rx="3" fill="var(--floor-dark)"/>
+          <g fill="none" stroke="#5f8f58" stroke-width="2.2" stroke-linecap="round">
+            <path d="M318,310 Q316,290 320,274"/><path d="M334,310 Q336,284 332,264"/><path d="M350,310 Q352,288 348,272"/><path d="M364,310 Q366,292 362,278"/>
+          </g>
+          <g fill="var(--leaf2)">
+            <ellipse cx="318" cy="290" rx="6" ry="9" transform="rotate(-24 318 290)"/>
+            <ellipse cx="333" cy="280" rx="6" ry="9" transform="rotate(20 333 280)"/>
+            <ellipse cx="350" cy="288" rx="6" ry="9" transform="rotate(-18 350 288)"/>
+            <ellipse cx="363" cy="294" rx="5" ry="8" transform="rotate(24 363 294)"/>
+          </g>
+          <g fill="var(--leaf3)">
+            <ellipse cx="322" cy="278" rx="5" ry="8" transform="rotate(24 322 278)"/>
+            <ellipse cx="344" cy="274" rx="5" ry="8" transform="rotate(-22 344 274)"/>
+            <ellipse cx="358" cy="280" rx="4.5" ry="7" transform="rotate(18 358 280)"/>
+          </g>
+          <circle cx="320" cy="270" r="3.4" fill="#f7a8b8"/><circle cx="332" cy="260" r="3.4" fill="#fff6ee"/><circle cx="348" cy="268" r="3.4" fill="#ffd76b"/><circle cx="362" cy="274" r="3" fill="#f7a8b8"/>
+          <rect class="snow-only" x="300" y="306" width="76" height="6" rx="3" fill="#fbfdff"/>
+        </g>
+        <!-- small pot on floor left -->
+        <g>
+          <path d="M22,338 h18 l-3,16 h-12 z" fill="#c98d6c"/>
+          <ellipse cx="31" cy="322" rx="8" ry="12" fill="var(--leaf1)"/>
+          <ellipse cx="25" cy="326" rx="5" ry="8" fill="var(--leaf2)"/>
+          <ellipse cx="37" cy="326" rx="5" ry="8" fill="var(--leaf2)"/>
+          <circle cx="31" cy="316" r="2.8" fill="#ffd76b"/>
+        </g>
+        <!-- chair -->
+        <g>
+          <ellipse cx="74" cy="364" rx="26" ry="5" fill="#000" opacity=".1"/>
+          <rect x="55" y="336" width="40" height="8" rx="3.5" fill="var(--wood)"/>
+          <rect x="55" y="308" width="7" height="32" rx="3" fill="var(--wood-dark)"/>
+          <path d="M59,343 L55,364 M91,343 L95,364 M63,343 L66,366 M87,343 L84,366" stroke="var(--wood-dark)" stroke-width="4" stroke-linecap="round"/>
+          <rect x="58" y="314" width="16" height="4" rx="2" fill="var(--wood)"/>
+          <rect x="58" y="324" width="16" height="4" rx="2" fill="var(--wood)"/>
+        </g>
+        <!-- moka on chair -->
+        <!-- side table -->
+        <g>
+          <ellipse cx="128" cy="358" rx="12" ry="3.5" fill="var(--wood-dark)"/>
+          <rect x="126" y="342" width="4" height="16" fill="var(--wood-dark)"/>
+          <ellipse cx="128" cy="339" rx="20" ry="6" fill="var(--wood)"/>
+          <ellipse cx="128" cy="337.5" rx="20" ry="6" fill="var(--wood)" stroke="var(--wood-dark)" stroke-width=".8"/>
+          <rect x="120" y="329" width="8" height="8" rx="2.5" fill="#fffaf0" stroke="#c9b49d" stroke-width=".7"/>
+          <rect x="131" y="332" width="12" height="4" rx="1.5" fill="#d27a6e"/>
+          <rect class="snow-only" x="115" y="334" width="26" height="4" rx="2" fill="#fbfdff"/>
+        </g>
+        <!-- cushion + luna -->
+        <g>
+          <ellipse cx="226" cy="351" rx="27" ry="8" fill="var(--awn-a)" opacity=".92"/>
+          <ellipse cx="226" cy="347" rx="25" ry="7" fill="#f9cfbd"/>
+          <rect class="snow-only" x="199" y="345" width="54" height="5" rx="2.5" fill="#fbfdff"/>
+        </g>
+        <!-- sol standing by railing -->
+        <!-- binu watering pots -->
+        <g>
+          <path d="M338,356 h13 l-2,15 h-9 z" fill="#c98d6c"/>
+          <ellipse cx="344.5" cy="342" rx="7" ry="10" fill="var(--leaf1)"/>
+          <ellipse cx="339" cy="346" rx="4.5" ry="7" fill="var(--leaf2)"/>
+          <ellipse cx="350" cy="346" rx="4.5" ry="7" fill="var(--leaf2)"/>
+          <circle cx="345" cy="334" r="2.6" fill="#f7a8b8"/>
+          <path d="M356,358 h12 l-2,14 h-8 z" fill="#b97e5f"/>
+          <ellipse cx="362" cy="345" rx="6.5" ry="9" fill="var(--leaf2)"/>
+          <circle cx="362" cy="338" r="2.4" fill="#ffd76b"/>
+        </g>
+        <g class="cast" data-cast="rooftop"></g>
+      </g>
+
+
+
+<!-- ══════════ PLACE: CAMP ══════════ -->
+      <g class="place place-camp">
+        <path d="M0,238 L54,176 L104,222 L132,202 L192,250 L390,250 L390,332 L0,332 Z" fill="var(--hill-far)"/>
+        <path d="M0,272 L72,220 L122,262 L172,232 L242,280 L322,246 L390,282 L390,348 L0,348 Z" fill="var(--hill-mid)"/>
+        <path d="M0,320 C60,308 130,324 200,318 C270,312 330,322 390,314 L390,410 L0,410 Z" fill="var(--grass)"/>
+        <path d="M0,398 C70,386 150,398 230,390 C300,383 350,392 390,386 L390,410 L0,410 Z" fill="var(--path)"/>
+        <g fill="var(--path-dark)" opacity=".45">
+          <ellipse cx="60" cy="404" rx="12" ry="2.6"/><ellipse cx="146" cy="399" rx="13" ry="2.8"/>
+          <ellipse cx="238" cy="394" rx="12" ry="2.6"/><ellipse cx="318" cy="396" rx="11" ry="2.4"/>
+        </g>
+
+        <!-- 별빛 나무들 -->
+        <g>
+          <rect x="66" y="298" width="9" height="26" rx="3" fill="var(--trunk)"/>
+          <g fill="var(--leaf1)">
+            <path d="M70,208 L96,262 L44,262 Z"/>
+            <path d="M70,236 L100,300 L40,300 Z"/>
+          </g>
+          <g fill="var(--leaf2)" opacity=".85">
+            <path d="M70,216 L88,254 L52,254 Z"/>
+            <path d="M70,248 L92,290 L48,290 Z"/>
+          </g>
+        </g>
+        <g>
+          <rect x="336" y="300" width="9" height="24" rx="3" fill="var(--trunk)"/>
+          <g fill="var(--leaf1)">
+            <path d="M340,214 L366,268 L314,268 Z"/>
+            <path d="M340,242 L370,304 L310,304 Z"/>
+          </g>
+          <g fill="var(--leaf2)" opacity=".85">
+            <path d="M340,222 L358,258 L322,258 Z"/>
+            <path d="M340,254 L362,294 L318,294 Z"/>
+          </g>
+        </g>
+
+        <!-- 텐트 -->
+        <g>
+          <ellipse cx="82" cy="332" rx="66" ry="8" fill="#000" opacity=".1"/>
+          <path d="M22,332 L82,244 L142,332 Z" fill="var(--awn-a)"/>
+          <path d="M22,332 L82,244 L142,332" fill="none" stroke="var(--roof-dark)" stroke-width="3.4" stroke-linejoin="round"/>
+          <path d="M60,332 L82,286 L104,332 Z" fill="var(--roof-dark)" opacity=".88"/>
+          <path d="M82,286 V332" stroke="var(--awn-b)" stroke-width="1.8" opacity=".55"/>
+          <path d="M22,332 L4,352 M142,332 L160,352" stroke="var(--wood-dark)" stroke-width="1.8" opacity=".75"/>
+          <circle cx="4" cy="353" r="2.2" fill="var(--wood-dark)"/><circle cx="160" cy="353" r="2.2" fill="var(--wood-dark)"/>
+          <path d="M82,244 L82,232" stroke="var(--wood-dark)" stroke-width="3" stroke-linecap="round"/>
+          <circle cx="82" cy="229" r="4" fill="var(--bulb)" stroke="var(--frame)" stroke-width="1.2"/>
+          <g class="snow-only" fill="none" stroke="#fbfdff" stroke-width="5" stroke-linecap="round" stroke-linejoin="round">
+            <path d="M22,332 L82,244 L142,332"/>
+          </g>
+        </g>
+
+        <!-- 모닥불 -->
+        <g>
+          <ellipse cx="205" cy="366" rx="52" ry="13" fill="var(--bulb)" filter="url(#blur16)" style="opacity:calc(.25 + var(--pool-op) * .7)"/>
+          <g fill="var(--metal)" opacity=".55">
+            <ellipse cx="176" cy="364" rx="9" ry="5"/><ellipse cx="190" cy="372" rx="8" ry="4.4"/>
+            <ellipse cx="220" cy="372" rx="8" ry="4.4"/><ellipse cx="234" cy="364" rx="9" ry="5"/>
+            <ellipse cx="205" cy="374" rx="9" ry="4.6"/>
+          </g>
+          <g transform="rotate(-14 205 362)">
+            <rect x="182" y="355" width="46" height="7" rx="3.5" fill="var(--wood-dark)"/>
+            <rect x="182" y="355" width="46" height="2.6" rx="1.3" fill="var(--wood)" opacity=".7"/>
+          </g>
+          <g transform="rotate(13 205 362)">
+            <rect x="182" y="356" width="46" height="7" rx="3.5" fill="var(--wood-dark)"/>
+            <rect x="182" y="356" width="46" height="2.6" rx="1.3" fill="var(--wood)" opacity=".55"/>
+          </g>
+          <g class="flame">
+            <path d="M205,316 C214,330 219,340 211,354 C219,348 221,338 217,332 C229,344 226,358 205,358 C185,358 181,346 189,334 C192,342 196,346 199,348 C195,336 200,324 205,316 Z" fill="#ff9e3d"/>
+            <path d="M205,332 C211,342 212,348 207,354 C212,350 212,344 210,340 C216,348 213,355 205,355 C197,355 195,349 199,342 C200,347 203,349 204,350 C202,344 203,338 205,332 Z" fill="#ffe08a"/>
+          </g>
+          <g fill="#ffbe5c">
+            <circle class="ember" cx="196" cy="344" r="1.7"/>
+            <circle class="ember e2" cx="213" cy="340" r="1.4"/>
+            <circle class="ember e3" cx="205" cy="336" r="1.9"/>
+          </g>
+        </g>
+
+        <!-- 통나무 의자 -->
+        <g>
+          <rect x="148" y="368" width="46" height="13" rx="6.5" fill="var(--wood)"/>
+          <rect x="148" y="374" width="46" height="7" rx="3.5" fill="var(--wood-dark)" opacity=".55"/>
+          <rect x="216" y="368" width="46" height="13" rx="6.5" fill="var(--wood)"/>
+          <rect x="216" y="374" width="46" height="7" rx="3.5" fill="var(--wood-dark)" opacity=".55"/>
+          <ellipse cx="171" cy="383" rx="26" ry="4" fill="#000" opacity=".08"/>
+          <ellipse cx="239" cy="383" rx="26" ry="4" fill="#000" opacity=".08"/>
+        </g>
+
+        <!-- 조명 줄 -->
+        <line x1="14" y1="168" x2="14" y2="332" stroke="var(--metal)" stroke-width="4" stroke-linecap="round"/>
+        <line x1="376" y1="160" x2="376" y2="332" stroke="var(--metal)" stroke-width="4" stroke-linecap="round"/>
+        <path d="M14,176 Q195,244 376,168" stroke="var(--frame)" stroke-width="2" fill="none"/>
+        <g>
+          <g transform="translate(50,199)"><circle r="8" fill="var(--bulb)" filter="url(#blur6)" style="opacity:var(--string-op)"/><circle cy="4" r="2.4" fill="#fff3c9" stroke="var(--frame)" stroke-width=".7"/></g>
+          <g transform="translate(105,224)"><circle r="8" fill="var(--bulb)" filter="url(#blur6)" style="opacity:var(--string-op)"/><circle cy="4" r="2.4" fill="#fff3c9" stroke="var(--frame)" stroke-width=".7"/></g>
+          <g transform="translate(159,239)"><circle r="8" fill="var(--bulb)" filter="url(#blur6)" style="opacity:var(--string-op)"/><circle cy="4" r="2.4" fill="#fff3c9" stroke="var(--frame)" stroke-width=".7"/></g>
+          <g transform="translate(195,242)"><circle r="8" fill="var(--bulb)" filter="url(#blur6)" style="opacity:var(--string-op)"/><circle cy="4" r="2.4" fill="#fff3c9" stroke="var(--frame)" stroke-width=".7"/></g>
+          <g transform="translate(231,239)"><circle r="8" fill="var(--bulb)" filter="url(#blur6)" style="opacity:var(--string-op)"/><circle cy="4" r="2.4" fill="#fff3c9" stroke="var(--frame)" stroke-width=".7"/></g>
+          <g transform="translate(285,224)"><circle r="8" fill="var(--bulb)" filter="url(#blur6)" style="opacity:var(--string-op)"/><circle cy="4" r="2.4" fill="#fff3c9" stroke="var(--frame)" stroke-width=".7"/></g>
+          <g transform="translate(340,199)"><circle r="8" fill="var(--bulb)" filter="url(#blur6)" style="opacity:var(--string-op)"/><circle cy="4" r="2.4" fill="#fff3c9" stroke="var(--frame)" stroke-width=".7"/></g>
+        </g>
+
+        <!-- 풀숲 -->
+        <g fill="none" stroke="var(--grass-dark)" stroke-width="2" stroke-linecap="round">
+          <path d="M112,350 q1,-8 5,-11 M117,350 q0,-7 4,-10"/>
+          <path d="M278,352 q1,-8 5,-11 M283,352 q0,-7 4,-10"/>
+          <path d="M176,406 q2,-9 6,-11 M181,406 q0,-7 4,-9"/>
+        </g>
+        <g class="snow-only" fill="#fbfdff">
+          <ellipse cx="140" cy="404" rx="40" ry="9"/><ellipse cx="272" cy="404" rx="44" ry="9"/>
+        </g>
+        <g class="cast" data-cast="camp"></g>
+      </g>
+      <!-- ══════════ PLACE: ONSEN ══════════ -->
+      <g class="place place-onsen">
+        <path d="M0,146 C48,122 106,142 166,131 C228,120 286,140 332,130 C362,124 378,136 390,130 L390,208 L0,208 Z" fill="var(--hill-far)"/>
+        <path d="M0,168 C60,150 120,166 180,158 C250,148 310,164 390,156 L390,208 L0,208 Z" fill="var(--hill-mid)"/>
+
+        <!-- 돌담 -->
+        <g>
+          <rect x="0" y="200" width="390" height="90" fill="var(--parapet-dark)"/>
+          <rect x="0" y="192" width="390" height="11" fill="var(--parapet-dark)"/>
+          <rect x="0" y="192" width="390" height="4" fill="#ffffff" opacity=".22"/>
+          <g fill="var(--parapet)">
+            <ellipse cx="14" cy="212" rx="26" ry="11"/><ellipse cx="64" cy="211" rx="25" ry="10.5"/>
+            <ellipse cx="114" cy="213" rx="26" ry="11"/><ellipse cx="164" cy="211" rx="25" ry="10.5"/>
+            <ellipse cx="214" cy="213" rx="26" ry="11"/><ellipse cx="264" cy="211" rx="25" ry="10.5"/>
+            <ellipse cx="314" cy="213" rx="26" ry="11"/><ellipse cx="364" cy="211" rx="26" ry="10.5"/>
+            <ellipse cx="38" cy="234" rx="26" ry="11"/><ellipse cx="88" cy="233" rx="25" ry="10.5"/>
+            <ellipse cx="138" cy="235" rx="26" ry="11"/><ellipse cx="188" cy="233" rx="25" ry="10.5"/>
+            <ellipse cx="238" cy="235" rx="26" ry="11"/><ellipse cx="288" cy="233" rx="25" ry="10.5"/>
+            <ellipse cx="338" cy="235" rx="26" ry="11"/><ellipse cx="384" cy="233" rx="20" ry="10.5"/>
+            <ellipse cx="14" cy="256" rx="26" ry="11"/><ellipse cx="64" cy="255" rx="25" ry="10.5"/>
+            <ellipse cx="114" cy="257" rx="26" ry="11"/><ellipse cx="164" cy="255" rx="25" ry="10.5"/>
+            <ellipse cx="214" cy="257" rx="26" ry="11"/><ellipse cx="264" cy="255" rx="25" ry="10.5"/>
+            <ellipse cx="314" cy="257" rx="26" ry="11"/><ellipse cx="364" cy="255" rx="26" ry="10.5"/>
+            <ellipse cx="38" cy="276" rx="26" ry="10"/><ellipse cx="88" cy="275" rx="25" ry="9.5"/>
+            <ellipse cx="138" cy="277" rx="26" ry="10"/><ellipse cx="188" cy="275" rx="25" ry="9.5"/>
+            <ellipse cx="238" cy="277" rx="26" ry="10"/><ellipse cx="288" cy="275" rx="25" ry="9.5"/>
+            <ellipse cx="338" cy="277" rx="26" ry="10"/><ellipse cx="384" cy="275" rx="20" ry="9.5"/>
+          </g>
+          <g fill="#000000" opacity=".07">
+            <ellipse cx="40" cy="222" rx="24" ry="5"/><ellipse cx="140" cy="222" rx="24" ry="5"/>
+            <ellipse cx="240" cy="222" rx="24" ry="5"/><ellipse cx="340" cy="222" rx="24" ry="5"/>
+            <ellipse cx="64" cy="244" rx="24" ry="5"/><ellipse cx="164" cy="244" rx="24" ry="5"/>
+            <ellipse cx="264" cy="244" rx="24" ry="5"/><ellipse cx="364" cy="244" rx="24" ry="5"/>
+            <ellipse cx="40" cy="266" rx="24" ry="5"/><ellipse cx="140" cy="266" rx="24" ry="5"/>
+            <ellipse cx="240" cy="266" rx="24" ry="5"/><ellipse cx="340" cy="266" rx="24" ry="5"/>
+          </g>
+          <g class="snow-only" fill="#fbfdff">
+            <ellipse cx="30" cy="192" rx="34" ry="7"/><ellipse cx="120" cy="192" rx="34" ry="7"/>
+            <ellipse cx="210" cy="192" rx="34" ry="7"/><ellipse cx="300" cy="192" rx="34" ry="7"/>
+            <ellipse cx="378" cy="192" rx="26" ry="7"/>
+          </g>
+        </g>
+
+        <!-- 대나무 물길 -->
+        <g>
+          <rect x="14" y="222" width="10" height="66" rx="5" fill="var(--awn-b)" stroke="var(--wood-dark)" stroke-width="1.4"/>
+          <rect x="14" y="252" width="10" height="4" fill="var(--wood-dark)" opacity=".5"/>
+          <path d="M24,224 L24,208 Q24,198 36,198 L54,198" stroke="var(--wood-dark)" stroke-width="7" fill="none" stroke-linecap="round"/>
+          <path d="M54,200 q6,6 4,16" stroke="#bfe4ee" stroke-width="3.6" fill="none" stroke-linecap="round" opacity=".95"/>
+          <path d="M58,220 q3,44 1,88" stroke="#cfeaf3" stroke-width="3" fill="none" stroke-linecap="round" opacity=".8"/>
+          <ellipse cx="59" cy="310" rx="11" ry="3.6" fill="#ffffff" opacity=".6"/>
+        </g>
+
+        <!-- 나무 간판 -->
+        <g>
+          <rect x="286" y="204" width="8" height="30" rx="4" fill="var(--wood-dark)" opacity=".55"/>
+          <rect x="256" y="172" width="70" height="34" rx="6" fill="var(--wood)" stroke="var(--wood-dark)" stroke-width="2.4"/>
+          <text x="291" y="196" text-anchor="middle" font-size="17" font-weight="900" fill="#fff8e8">노천탕</text>
+        </g>
+
+        <!-- 나무 데크 -->
+        <rect x="0" y="288" width="390" height="122" fill="var(--wood)"/>
+        <g stroke="var(--wood-dark)" stroke-width="1.6" opacity=".35">
+          <path d="M0,308 H390"/><path d="M0,330 H390"/><path d="M0,356 H390"/><path d="M0,384 H390"/>
+        </g>
+        <g stroke="var(--wood-dark)" stroke-width="1.1" opacity=".2">
+          <path d="M56,288 V410"/><path d="M146,288 V410"/><path d="M236,288 V410"/><path d="M326,288 V410"/>
+        </g>
+
+        <!-- 노천탕 -->
+        <g>
+          <ellipse cx="196" cy="348" rx="156" ry="52" fill="var(--metal)" opacity=".4"/>
+          <ellipse cx="196" cy="344" rx="150" ry="47" fill="var(--parapet-dark)"/>
+          <ellipse cx="196" cy="341" rx="138" ry="40" fill="var(--parapet)"/>
+          <ellipse cx="196" cy="342" rx="122" ry="32" fill="url(#seaGrad)"/>
+          <ellipse cx="196" cy="335" rx="106" ry="21" fill="#ffffff" opacity=".13"/>
+          <g fill="none" stroke="var(--sea3)" stroke-width="2" stroke-linecap="round" opacity=".55">
+            <path class="wave" d="M104,330 q12,-5 24,0 t24,0"/>
+            <path class="wave" d="M234,326 q12,-5 24,0 t24,0"/>
+            <path class="wave" d="M126,350 q12,-5 24,0 t24,0 t24,0"/>
+            <path class="wave" d="M232,356 q12,-5 24,0"/>
+            <path class="wave" d="M158,366 q12,-5 24,0"/>
+          </g>
+          <!-- 앞쪽 돌 -->
+          <g fill="var(--parapet-dark)">
+            <ellipse cx="88" cy="380" rx="34" ry="13"/><ellipse cx="196" cy="390" rx="40" ry="14"/>
+            <ellipse cx="304" cy="380" rx="34" ry="13"/><ellipse cx="42" cy="364" rx="24" ry="11"/>
+            <ellipse cx="350" cy="364" rx="24" ry="11"/>
+          </g>
+          <g fill="var(--parapet)">
+            <ellipse cx="88" cy="376" rx="34" ry="11"/><ellipse cx="196" cy="386" rx="40" ry="12"/>
+            <ellipse cx="304" cy="376" rx="34" ry="11"/><ellipse cx="42" cy="360" rx="24" ry="9"/>
+            <ellipse cx="350" cy="360" rx="24" ry="9"/>
+          </g>
+          <!-- 김 -->
+          <g fill="#ffffff">
+            <ellipse class="pool-steam" cx="130" cy="318" rx="28" ry="13" opacity=".7" filter="url(#blur10)"/>
+            <ellipse class="pool-steam p2" cx="196" cy="310" rx="34" ry="15" opacity=".75" filter="url(#blur10)"/>
+            <ellipse class="pool-steam p3" cx="262" cy="318" rx="28" ry="13" opacity=".7" filter="url(#blur10)"/>
+            <ellipse class="pool-steam p2" cx="94" cy="338" rx="22" ry="10" opacity=".5" filter="url(#blur10)"/>
+            <ellipse class="pool-steam p3" cx="300" cy="338" rx="22" ry="10" opacity=".5" filter="url(#blur10)"/>
+          </g>
+        </g>
+
+        <!-- 앉는 돌턱 -->
+        <g>
+          <rect x="86" y="284" width="220" height="22" rx="10" fill="var(--parapet-dark)"/>
+          <rect x="90" y="282" width="212" height="18" rx="9" fill="var(--parapet)"/>
+          <rect x="96" y="284" width="200" height="5" rx="2.5" fill="#ffffff" opacity=".35"/>
+        </g>
+
+        <!-- 양동이 · 수건 -->
+        <g>
+          <path d="M296,320 h26 l-4,20 h-18 z" fill="var(--wood)"/>
+          <path d="M296,320 h26" stroke="var(--wood-dark)" stroke-width="2"/>
+          <path d="M300,320 q9,-12 18,0" stroke="var(--wood-dark)" stroke-width="2" fill="none"/>
+          <rect x="292" y="312" width="26" height="5" rx="2.5" fill="var(--wood-dark)" opacity=".8"/>
+        </g>
+        <g>
+          <rect x="40" y="322" width="36" height="10" rx="4" fill="#fffaf0"/>
+          <rect x="40" y="322" width="36" height="4" rx="2" fill="var(--awn-a)" opacity=".75"/>
+          <rect x="40" y="330" width="36" height="2" rx="1" fill="var(--wood-dark)" opacity=".25"/>
+        </g>
+        <g class="snow-only" fill="#fbfdff">
+          <ellipse cx="88" cy="368" rx="30" ry="6"/><ellipse cx="304" cy="368" rx="30" ry="6"/>
+        </g>
+        <g class="cast" data-cast="onsen"></g>
+      </g>
+      <!-- ══════════ PLACE: PARK ══════════ -->
+      <g class="place place-park">
+        <path d="M0,282 C60,270 130,286 200,280 C270,274 330,286 390,278 L390,410 L0,410 Z" fill="var(--grass)"/>
+        <path d="M0,348 C80,336 160,350 240,342 C310,336 350,346 390,340 L390,410 L0,410 Z" fill="var(--path)"/>
+        <g fill="var(--path-dark)" opacity=".4">
+          <ellipse cx="46" cy="392" rx="13" ry="3"/><ellipse cx="140" cy="386" rx="12" ry="2.8"/>
+          <ellipse cx="250" cy="382" rx="13" ry="3"/><ellipse cx="330" cy="388" rx="12" ry="2.8"/>
+        </g>
+
+        <!-- 관람차 -->
+        <g>
+          <path d="M286,214 L250,352 M286,214 L322,352" stroke="var(--metal)" stroke-width="7" stroke-linecap="round"/>
+          <rect x="234" y="348" width="104" height="10" rx="5" fill="var(--metal)"/>
+          <rect x="234" y="348" width="104" height="4" rx="2" fill="var(--parapet)" opacity=".45"/>
+          <g class="wheel-spin">
+            <circle cx="286" cy="214" r="62" fill="none" stroke="var(--awn-a)" stroke-width="6"/>
+            <circle cx="286" cy="214" r="50" fill="none" stroke="var(--awn-b)" stroke-width="2.2" opacity=".7"/>
+            <g stroke="var(--awn-a)" stroke-width="2.6" opacity=".9">
+              <path d="M286,152 V276"/><path d="M224,214 H348"/>
+              <path d="M242,170 L330,258"/><path d="M330,170 L242,258"/>
+            </g>
+            <g>
+              <circle cx="286" cy="146" r="9" fill="var(--awn-b)" stroke="var(--metal)" stroke-width="1.8"/>
+              <circle cx="334" cy="166" r="9" fill="var(--awn-b)" stroke="var(--metal)" stroke-width="1.8"/>
+              <circle cx="354" cy="214" r="9" fill="var(--awn-b)" stroke="var(--metal)" stroke-width="1.8"/>
+              <circle cx="334" cy="262" r="9" fill="var(--awn-b)" stroke="var(--metal)" stroke-width="1.8"/>
+              <circle cx="286" cy="282" r="9" fill="var(--awn-b)" stroke="var(--metal)" stroke-width="1.8"/>
+              <circle cx="238" cy="262" r="9" fill="var(--awn-b)" stroke="var(--metal)" stroke-width="1.8"/>
+              <circle cx="218" cy="214" r="9" fill="var(--awn-b)" stroke="var(--metal)" stroke-width="1.8"/>
+              <circle cx="238" cy="166" r="9" fill="var(--awn-b)" stroke="var(--metal)" stroke-width="1.8"/>
+            </g>
+            <circle cx="286" cy="214" r="9" fill="var(--metal)" stroke="var(--parapet)" stroke-width="2"/>
+          </g>
+          <circle cx="286" cy="214" r="34" fill="var(--bulb)" filter="url(#blur16)" style="opacity:var(--string-op)"/>
+        </g>
+
+        <!-- 회전목마 -->
+        <g>
+          <ellipse cx="78" cy="318" rx="60" ry="12" fill="#000" opacity=".1"/>
+          <ellipse cx="78" cy="312" rx="58" ry="11" fill="var(--wood)"/>
+          <ellipse cx="78" cy="309" rx="58" ry="11" fill="var(--parapet)"/>
+          <ellipse cx="78" cy="312" rx="46" ry="7" fill="var(--wood)" opacity=".55"/>
+          <rect x="75" y="226" width="6" height="86" rx="3" fill="var(--wood-dark)"/>
+          <!-- 지붕 -->
+          <path d="M22,262 L78,220 L134,262 Z" fill="var(--awn-b)"/>
+          <path d="M22,262 L78,220 L99,262 Z" fill="var(--awn-a)"/>
+          <path d="M57,262 L78,220 L134,262 Z" fill="var(--awn-a)" opacity=".9"/>
+          <path d="M22,262 L57,262 L78,220 Z" fill="var(--awn-b)" opacity=".7"/>
+          <path d="M22,262 L134,262" stroke="var(--roof-dark)" stroke-width="3.4" stroke-linecap="round"/>
+          <g>
+            <circle cx="26" cy="265" r="5" fill="var(--awn-b)"/><circle cx="44" cy="265" r="5" fill="var(--awn-a)"/>
+            <circle cx="62" cy="265" r="5" fill="var(--awn-b)"/><circle cx="80" cy="265" r="5" fill="var(--awn-a)"/>
+            <circle cx="98" cy="265" r="5" fill="var(--awn-b)"/><circle cx="116" cy="265" r="5" fill="var(--awn-a)"/>
+            <circle cx="132" cy="265" r="5" fill="var(--awn-b)"/>
+          </g>
+          <circle cx="78" cy="216" r="5" fill="#ffd76b" stroke="var(--frame)" stroke-width="1.4"/>
+          <!-- 목마 -->
+          <g stroke="#d9b24a" stroke-width="2" opacity=".9">
+            <path d="M52,240 V304"/><path d="M104,240 V304"/>
+          </g>
+          <g transform="translate(52,292)">
+            <ellipse cx="0" cy="-2" rx="8.5" ry="5.5" fill="#fffaf0" stroke="#c9b49d" stroke-width="1"/>
+            <path d="M6,-5 L9,-13 L13,-12 L12,-8 L8,-6" fill="#fffaf0" stroke="#c9b49d" stroke-width="1" stroke-linejoin="round"/>
+            <path d="M-6,2 v7 M4,2 v7" stroke="#c9b49d" stroke-width="2.4" stroke-linecap="round"/>
+            <path d="M-9,-4 q-3,2 -3,6" stroke="#c9b49d" stroke-width="2" fill="none"/>
+            <path d="M5,-8 L2,-4" stroke="#c9b49d" stroke-width="1.6"/>
+          </g>
+          <g transform="translate(104,292)">
+            <ellipse cx="0" cy="-2" rx="8.5" ry="5.5" fill="#fdf0f4" stroke="#c9a9b4" stroke-width="1"/>
+            <path d="M6,-5 L9,-13 L13,-12 L12,-8 L8,-6" fill="#fdf0f4" stroke="#c9a9b4" stroke-width="1" stroke-linejoin="round"/>
+            <path d="M-6,2 v7 M4,2 v7" stroke="#c9a9b4" stroke-width="2.4" stroke-linecap="round"/>
+            <path d="M-9,-4 q-3,2 -3,6" stroke="#c9a9b4" stroke-width="2" fill="none"/>
+            <path d="M5,-8 L2,-4" stroke="#c9a9b4" stroke-width="1.6"/>
+          </g>
+        </g>
+
+        <!-- 깃발 줄 -->
+        <path d="M-6,136 Q120,172 290,144" stroke="var(--frame)" stroke-width="1.8" fill="none"/>
+        <g>
+          <path d="M20,146 l7,13 l-13,1 Z" fill="#e98f76"/>
+          <path d="M56,154 l7,13 l-13,1 Z" fill="#ffd76b"/>
+          <path d="M92,159 l7,13 l-13,1 Z" fill="#8fbf9d"/>
+          <path d="M128,161 l7,13 l-13,1 Z" fill="#9b8ac4"/>
+          <path d="M164,160 l7,13 l-13,1 Z" fill="#e98f76"/>
+          <path d="M200,155 l7,13 l-13,1 Z" fill="#ffd76b"/>
+          <path d="M236,148 l7,13 l-13,1 Z" fill="#8fbf9d"/>
+          <path d="M268,142 l7,13 l-13,1 Z" fill="#9b8ac4"/>
+        </g>
+
+        <!-- 풍선 -->
+        <g>
+          <path d="M196,192 q2,32 -2,54" stroke="var(--frame)" stroke-width="1.2" fill="none"/>
+          <g class="balloon">
+            <ellipse cx="196" cy="164" rx="17" ry="19" fill="#f08aa0"/>
+            <path d="M196,183 l-3.4,4.4 h6.8 Z" fill="#c96a80"/>
+            <ellipse cx="190" cy="157" rx="4.6" ry="5.6" fill="#fff" opacity=".45"/>
+          </g>
+          <g class="balloon b2">
+            <path d="M196,192 q-10,-16 -15,-26" stroke="var(--frame)" stroke-width="1" fill="none"/>
+            <ellipse cx="178" cy="148" rx="14" ry="16" fill="#ffd76b"/>
+            <path d="M178,164 l-2.8,3.6 h5.6 Z" fill="#d9a93c"/>
+            <ellipse cx="173" cy="142" rx="3.6" ry="4.6" fill="#fff" opacity=".45"/>
+          </g>
+          <g class="balloon b3">
+            <path d="M196,192 q10,-14 17,-24" stroke="var(--frame)" stroke-width="1" fill="none"/>
+            <ellipse cx="216" cy="152" rx="13" ry="15" fill="#8fbfd9"/>
+            <path d="M216,167 l-2.6,3.4 h5.2 Z" fill="#6397b3"/>
+            <ellipse cx="211" cy="147" rx="3.4" ry="4.2" fill="#fff" opacity=".45"/>
+          </g>
+        </g>
+
+        <!-- 솜사탕 수레 -->
+        <g>
+          <ellipse cx="156" cy="384" rx="34" ry="6" fill="#000" opacity=".1"/>
+          <rect x="130" y="346" width="52" height="34" rx="5" fill="var(--awn-b)"/>
+          <rect x="130" y="346" width="52" height="10" rx="4" fill="var(--awn-a)"/>
+          <rect x="130" y="346" width="52" height="34" rx="5" fill="none" stroke="var(--wood-dark)" stroke-width="2"/>
+          <circle cx="140" cy="382" r="6" fill="var(--wood-dark)"/><circle cx="172" cy="382" r="6" fill="var(--wood-dark)"/>
+          <path d="M172,346 V326" stroke="var(--wood-dark)" stroke-width="2"/>
+          <circle cx="172" cy="318" r="11" fill="#f7b8cf"/>
+          <circle cx="167" cy="314" r="6" fill="#fdd0e0"/>
+          <circle cx="177" cy="316" r="5" fill="#fdd0e0"/>
+        </g>
+
+        <!-- 벤치 & 나무 상자 -->
+        <g>
+          <ellipse cx="94" cy="358" rx="42" ry="6" fill="#000" opacity=".1"/>
+          <rect x="60" y="346" width="70" height="11" rx="5" fill="var(--wood)"/>
+          <rect x="56" y="358" width="78" height="10" rx="4" fill="var(--wood)"/>
+          <rect x="56" y="364" width="78" height="4" rx="2" fill="var(--wood-dark)"/>
+          <rect x="62" y="368" width="7" height="16" rx="3" fill="var(--wood-dark)"/>
+          <rect x="120" y="368" width="7" height="16" rx="3" fill="var(--wood-dark)"/>
+          <rect class="snow-only" x="60" y="342" width="70" height="5" rx="2.5" fill="#fbfdff"/>
+        </g>
+        <g>
+          <rect x="178" y="336" width="60" height="28" rx="4" fill="var(--wood)"/>
+          <rect x="178" y="336" width="60" height="28" rx="4" fill="none" stroke="var(--wood-dark)" stroke-width="2"/>
+          <path d="M178,350 H238" stroke="var(--wood-dark)" stroke-width="1.6" opacity=".7"/>
+        </g>
+
+        <!-- 가로수 -->
+        <g>
+          <rect x="14" y="300" width="9" height="42" rx="4" fill="var(--trunk)"/>
+          <ellipse cx="18" cy="288" rx="30" ry="22" fill="var(--leaf1)"/>
+          <ellipse cx="6" cy="298" rx="18" ry="13" fill="var(--leaf2)"/>
+        </g>
+        <g class="snow-only" fill="#fbfdff"><ellipse cx="18" cy="272" rx="26" ry="8"/></g>
+        <g class="cast" data-cast="park"></g>
+      </g>
+<!-- ══════════ PLACE: SHOPS ══════════ -->
+      <g class="place place-shops">
+        <!-- 지붕선 -->
+        <rect x="0" y="178" width="390" height="14" fill="var(--roof-dark)"/>
+        <rect x="0" y="188" width="390" height="5" fill="var(--roof)"/>
+        <!-- 왼쪽: 빵집 -->
+        <g>
+          <rect x="-6" y="190" width="132" height="142" fill="var(--wall)"/>
+          <rect x="-6" y="190" width="132" height="10" fill="var(--wall-shade)"/>
+          <rect x="8" y="204" width="104" height="26" rx="5" fill="var(--wood)" stroke="var(--wood-dark)" stroke-width="2"/>
+          <text x="60" y="223" text-anchor="middle" font-size="15" font-weight="900" fill="var(--frame)">빵 굽는 집</text>
+          <g clip-path="url(#shopsWin1)">
+            <rect x="8" y="240" width="104" height="70" fill="url(#winGrad)"/>
+            <path d="M8,282 H112" stroke="var(--frame)" stroke-width="2" opacity=".4"/>
+            <g fill="#d99b62">
+              <ellipse cx="26" cy="274" rx="10" ry="6"/><ellipse cx="50" cy="274" rx="11" ry="6.5"/>
+              <ellipse cx="76" cy="274" rx="10" ry="6"/><ellipse cx="98" cy="274" rx="9" ry="5.5"/>
+            </g>
+            <g fill="#e8b77f">
+              <ellipse cx="38" cy="258" rx="9" ry="5"/><ellipse cx="64" cy="257" rx="10" ry="5.5"/>
+              <ellipse cx="90" cy="258" rx="8" ry="4.5"/>
+            </g>
+            <polygon points="10,240 30,240 16,310 8,310" fill="#fff" opacity=".2"/>
+          </g>
+          <rect x="8" y="240" width="104" height="70" rx="6" fill="none" stroke="var(--frame)" stroke-width="4"/>
+          <g>
+            <rect x="4" y="230" width="112" height="12" rx="3" fill="var(--awn-a)"/>
+            <g fill="var(--awn-b)">
+              <path d="M12,242 h14 l-2,6 h-10 z"/><path d="M38,242 h14 l-2,6 h-10 z"/>
+              <path d="M64,242 h14 l-2,6 h-10 z"/><path d="M90,242 h14 l-2,6 h-10 z"/>
+            </g>
+          </g>
+          <rect x="14" y="310" width="92" height="6" rx="3" fill="var(--wood-dark)" opacity=".7"/>
+        </g>
+        <!-- 가운데: 꽃집 -->
+        <g>
+          <rect x="132" y="190" width="126" height="142" fill="var(--wall2)"/>
+          <rect x="132" y="190" width="126" height="10" fill="var(--wall-shade)"/>
+          <rect x="146" y="204" width="98" height="26" rx="5" fill="var(--leaf2)" stroke="var(--wood-dark)" stroke-width="2"/>
+          <text x="195" y="223" text-anchor="middle" font-size="15" font-weight="900" fill="#20321f">꽃과 화분</text>
+          <g clip-path="url(#shopsWin2)">
+            <rect x="146" y="240" width="98" height="60" fill="url(#winGrad)"/>
+            <path d="M146,286 H244" stroke="var(--frame)" stroke-width="2" opacity=".4"/>
+            <g fill="var(--leaf1)">
+              <ellipse cx="164" cy="272" rx="9" ry="8"/><ellipse cx="186" cy="268" rx="10" ry="9"/>
+              <ellipse cx="210" cy="272" rx="9" ry="8"/><ellipse cx="230" cy="270" rx="8" ry="7"/>
+            </g>
+            <g>
+              <circle cx="162" cy="262" r="4" fill="#f7a8b8"/><circle cx="184" cy="257" r="4.2" fill="#ffd76b"/>
+              <circle cx="208" cy="262" r="4" fill="#fff6ee"/><circle cx="229" cy="260" r="3.6" fill="#f7a8b8"/>
+            </g>
+            <polygon points="148,240 166,240 154,300 146,300" fill="#fff" opacity=".2"/>
+          </g>
+          <rect x="146" y="240" width="98" height="60" rx="6" fill="none" stroke="var(--frame)" stroke-width="4"/>
+          <g>
+            <rect x="142" y="230" width="106" height="12" rx="3" fill="var(--leaf2)"/>
+            <g fill="var(--awn-b)">
+              <path d="M148,242 h14 l-2,6 h-10 z"/><path d="M174,242 h14 l-2,6 h-10 z"/>
+              <path d="M200,242 h14 l-2,6 h-10 z"/><path d="M226,242 h14 l-2,6 h-10 z"/>
+            </g>
+          </g>
+          <!-- 꽃 바구니 -->
+          <g>
+            <path d="M148,318 h26 l-4,18 h-18 z" fill="var(--wood)"/>
+            <circle cx="156" cy="310" r="6" fill="#f7a8b8"/><circle cx="168" cy="308" r="6.5" fill="#ffd76b"/>
+            <ellipse cx="158" cy="318" rx="5" ry="3" fill="var(--leaf2)"/><ellipse cx="170" cy="318" rx="5" ry="3" fill="var(--leaf2)"/>
+          </g>
+          <g>
+            <path d="M198,320 h22 l-3,16 h-16 z" fill="var(--wood)"/>
+            <circle cx="204" cy="312" r="5.5" fill="#fff6ee"/><circle cx="215" cy="311" r="6" fill="#f7a8b8"/>
+            <ellipse cx="205" cy="320" rx="4.5" ry="2.6" fill="var(--leaf2)"/><ellipse cx="216" cy="320" rx="4.5" ry="2.6" fill="var(--leaf2)"/>
+          </g>
+        </g>
+        <!-- 오른쪽: 가면 가게 -->
+        <g>
+          <rect x="258" y="190" width="138" height="142" fill="var(--wall)"/>
+          <rect x="258" y="190" width="138" height="10" fill="var(--wall-shade)"/>
+          <rect x="272" y="204" width="110" height="26" rx="5" fill="#9b8ac4" stroke="var(--wood-dark)" stroke-width="2"/>
+          <text x="327" y="223" text-anchor="middle" font-size="14" font-weight="900" fill="#1d1630">가면 공방</text>
+          <!-- 걸린 가면들 -->
+          <g>
+            <path d="M292,244 l-4,5 h8 Z" fill="var(--awn-a)"/>
+            <ellipse cx="292" cy="258" rx="11" ry="10" fill="#fffaf0" stroke="var(--awning, #a98f6a)" stroke-width="1.2"/>
+            <circle cx="288" cy="256" r="1.6" fill="#3a2a20"/><circle cx="296" cy="256" r="1.6" fill="#3a2a20"/>
+          </g>
+          <g>
+            <path d="M336,244 l-4,5 h8 Z" fill="var(--leaf2)"/>
+            <ellipse cx="336" cy="258" rx="11" ry="10" fill="#f6f1e4" stroke="var(--frame)" stroke-width="1.2"/>
+            <circle cx="332" cy="256" r="1.6" fill="#3a2a20"/><circle cx="340" cy="256" r="1.6" fill="#3a2a20"/>
+            <path d="M336,262 l-2.4,3 h4.8 Z" fill="#e0a63c"/>
+          </g>
+          <g clip-path="url(#shopsWin3)">
+            <rect x="272" y="278" width="110" height="46" fill="var(--nook)"/>
+            <g fill="#fffaf0" stroke="#c9b49d" stroke-width="1">
+              <ellipse cx="296" cy="306" rx="10" ry="9"/><ellipse cx="327" cy="306" rx="10" ry="9"/><ellipse cx="358" cy="306" rx="10" ry="9"/>
+            </g>
+            <g fill="#3a2a20">
+              <circle cx="292" cy="304" r="1.5"/><circle cx="300" cy="304" r="1.5"/>
+              <circle cx="323" cy="304" r="1.5"/><circle cx="331" cy="304" r="1.5"/>
+              <circle cx="354" cy="304" r="1.5"/><circle cx="362" cy="304" r="1.5"/>
+            </g>
+          </g>
+          <rect x="272" y="278" width="110" height="46" rx="6" fill="none" stroke="var(--frame)" stroke-width="4"/>
+          <g>
+            <rect x="268" y="268" width="118" height="12" rx="3" fill="#9b8ac4"/>
+            <g fill="var(--awn-b)">
+              <path d="M274,280 h14 l-2,6 h-10 z"/><path d="M300,280 h14 l-2,6 h-10 z"/>
+              <path d="M326,280 h14 l-2,6 h-10 z"/><path d="M352,280 h14 l-2,6 h-10 z"/>
+            </g>
+          </g>
+        </g>
+        <!-- 돌바닥 -->
+        <rect x="0" y="332" width="390" height="78" fill="var(--path)"/>
+        <path d="M0,332 H390" stroke="var(--path-dark)" stroke-width="4" opacity=".9"/>
+        <rect x="0" y="336" width="390" height="7" fill="var(--path-dark)" opacity=".35"/>
+        <g fill="var(--path-dark)" opacity=".55">
+          <ellipse cx="30" cy="352" rx="16" ry="6"/><ellipse cx="78" cy="356" rx="18" ry="6.5"/>
+          <ellipse cx="128" cy="350" rx="15" ry="5.5"/><ellipse cx="176" cy="358" rx="17" ry="6"/>
+          <ellipse cx="226" cy="350" rx="16" ry="6"/><ellipse cx="276" cy="358" rx="18" ry="6.5"/>
+          <ellipse cx="326" cy="352" rx="15" ry="5.5"/><ellipse cx="368" cy="356" rx="16" ry="6"/>
+          <ellipse cx="52" cy="384" rx="18" ry="6.5"/><ellipse cx="106" cy="390" rx="16" ry="6"/>
+          <ellipse cx="160" cy="382" rx="18" ry="6.5"/><ellipse cx="214" cy="390" rx="16" ry="6"/>
+          <ellipse cx="268" cy="384" rx="18" ry="6.5"/><ellipse cx="322" cy="392" rx="16" ry="6"/>
+          <ellipse cx="374" cy="384" rx="14" ry="5.5"/>
+        </g>
+        <!-- 가로등 -->
+        <g>
+          <path d="M-6,214 Q120,244 258,216" stroke="var(--frame)" stroke-width="2" fill="none"/>
+          <g>
+            <g transform="translate(24,228)"><circle r="7" fill="var(--bulb)" filter="url(#blur6)" style="opacity:var(--string-op)"/><circle cy="4" r="2.2" fill="#fff3c9" stroke="var(--frame)" stroke-width=".7"/></g>
+            <g transform="translate(62,236)"><circle r="7" fill="var(--bulb)" filter="url(#blur6)" style="opacity:var(--string-op)"/><circle cy="4" r="2.2" fill="#fff3c9" stroke="var(--frame)" stroke-width=".7"/></g>
+            <g transform="translate(100,240)"><circle r="7" fill="var(--bulb)" filter="url(#blur6)" style="opacity:var(--string-op)"/><circle cy="4" r="2.2" fill="#fff3c9" stroke="var(--frame)" stroke-width=".7"/></g>
+            <g transform="translate(138,240)"><circle r="7" fill="var(--bulb)" filter="url(#blur6)" style="opacity:var(--string-op)"/><circle cy="4" r="2.2" fill="#fff3c9" stroke="var(--frame)" stroke-width=".7"/></g>
+            <g transform="translate(176,236)"><circle r="7" fill="var(--bulb)" filter="url(#blur6)" style="opacity:var(--string-op)"/><circle cy="4" r="2.2" fill="#fff3c9" stroke="var(--frame)" stroke-width=".7"/></g>
+            <g transform="translate(214,228)"><circle r="7" fill="var(--bulb)" filter="url(#blur6)" style="opacity:var(--string-op)"/><circle cy="4" r="2.2" fill="#fff3c9" stroke="var(--frame)" stroke-width=".7"/></g>
+          </g>
+        </g>
+        <!-- 입간판 -->
+        <g>
+          <path d="M268,346 L292,346 L296,366 L264,366 Z" fill="var(--wall2)" stroke="var(--wood-dark)" stroke-width="2"/>
+          <path d="M268,352 H294 M267,358 H295" stroke="var(--awn-a)" stroke-width="2.4" stroke-linecap="round"/>
+        </g>
+        <!-- 벤치 -->
+        <g>
+          <ellipse cx="232" cy="356" rx="34" ry="5" fill="#000" opacity=".1"/>
+          <rect x="206" y="344" width="52" height="10" rx="4" fill="var(--wood)"/>
+          <rect x="204" y="354" width="56" height="8" rx="3.5" fill="var(--wood)"/>
+          <rect x="210" y="362" width="6" height="12" rx="2.5" fill="var(--wood-dark)"/>
+          <rect x="248" y="362" width="6" height="12" rx="2.5" fill="var(--wood-dark)"/>
+          <rect class="snow-only" x="206" y="340" width="52" height="5" rx="2.5" fill="#fbfdff"/>
+        </g>
+        <g class="snow-only" fill="#fbfdff">
+          <rect x="0" y="174" width="390" height="7" rx="3"/>
+          <rect x="4" y="226" width="112" height="5" rx="2.5"/>
+          <rect x="142" y="226" width="106" height="5" rx="2.5"/>
+          <rect x="268" y="264" width="118" height="5" rx="2.5"/>
+        </g>
+        <g class="cast" data-cast="shops"></g>
+      </g>
+      <!-- ══════════ PLACE: TRAIN ══════════ -->
+      <g class="place place-train">
+        <path d="M0,258 C60,246 120,260 190,254 C260,248 330,260 390,252 L390,340 L0,340 Z" fill="var(--hill-far)"/>
+
+        <!-- 열차 -->
+        <g class="train-glide">
+          <rect x="-6" y="240" width="304" height="94" rx="9" fill="var(--wall2)"/>
+          <rect x="-10" y="230" width="312" height="15" rx="7" fill="var(--metal)"/>
+          <rect x="-10" y="230" width="312" height="5" rx="2.5" fill="var(--parapet)" opacity=".35"/>
+          <rect x="-6" y="288" width="304" height="11" fill="var(--awn-a)"/>
+          <!-- 창문 -->
+          <g>
+            <rect x="64" y="250" width="52" height="32" rx="7" fill="#3a4650"/>
+            <rect x="68" y="254" width="44" height="24" rx="5" fill="var(--win)"/>
+            <rect x="124" y="250" width="52" height="32" rx="7" fill="#3a4650"/>
+            <rect x="128" y="254" width="44" height="24" rx="5" fill="var(--win)"/>
+            <rect x="184" y="250" width="52" height="32" rx="7" fill="#3a4650"/>
+            <rect x="188" y="254" width="44" height="24" rx="5" fill="var(--win)"/>
+            <rect x="64" y="302" width="52" height="18" rx="5" fill="var(--parapet)" opacity=".45"/>
+            <rect x="124" y="302" width="52" height="18" rx="5" fill="var(--parapet)" opacity=".45"/>
+            <rect x="184" y="302" width="52" height="18" rx="5" fill="var(--parapet)" opacity=".45"/>
+          </g>
+          <!-- 문 -->
+          <rect x="248" y="248" width="46" height="80" rx="5" fill="var(--door)" stroke="var(--door-dark)" stroke-width="2.4"/>
+          <rect x="256" y="256" width="30" height="26" rx="4" fill="var(--win)"/>
+          <path d="M248,300 H294" stroke="var(--door-dark)" stroke-width="2" opacity=".7"/>
+          <circle cx="286" cy="290" r="2.4" fill="var(--parapet)"/>
+          <!-- 기관사실 -->
+          <path d="M-6,334 L-6,266 Q-6,240 22,240 L58,240 L58,334 Z" fill="var(--door-dark)" opacity=".95"/>
+          <path d="M2,272 Q2,250 24,250 L50,250 L50,272 Z" fill="var(--win)"/>
+          <circle cx="22" cy="298" r="9" fill="var(--bulb)" stroke="var(--frame)" stroke-width="2"/>
+          <circle cx="22" cy="298" r="30" fill="var(--bulb)" filter="url(#blur10)" style="opacity:var(--glow-op)"/>
+          <rect x="12" y="206" width="17" height="22" rx="4" fill="var(--metal)"/>
+          <rect x="8" y="202" width="25" height="8" rx="4" fill="var(--metal)"/>
+          <g class="smoke" fill="var(--cloud)" style="opacity:var(--smoke-op)">
+            <circle cx="20" cy="194" r="5"/><circle cx="27" cy="182" r="6.5"/><circle cx="17" cy="168" r="8"/>
+          </g>
+          <!-- 하부 -->
+          <rect x="0" y="330" width="292" height="10" rx="4" fill="var(--metal)"/>
+          <g class="snow-only" fill="#fbfdff">
+            <rect x="-10" y="224" width="312" height="8" rx="4"/>
+          </g>
+        </g>
+
+        <!-- 역 지붕 -->
+        <g>
+          <path d="M-14,142 L188,142 L198,160 L-24,160 Z" fill="var(--roof)"/>
+          <path d="M-24,160 L198,160" stroke="var(--roof-dark)" stroke-width="4" stroke-linecap="round"/>
+          <path d="M-8,142 L180,142" stroke="#ffffff" stroke-width="2" opacity=".2"/>
+          <g stroke="var(--metal)" stroke-width="3" opacity=".8">
+            <path d="M12,160 L12,178"/><path d="M182,160 L182,178"/>
+          </g>
+          <rect x="8" y="178" width="7" height="176" rx="3" fill="var(--metal)"/>
+          <rect x="176" y="178" width="7" height="176" rx="3" fill="var(--metal)"/>
+          <g class="snow-only" fill="#fbfdff">
+            <path d="M-14,140 L188,140 L198,154 L-24,154 Z"/>
+          </g>
+        </g>
+
+        <!-- 출발 안내판 -->
+        <g>
+          <path d="M56,160 V174 M148,160 V174" stroke="var(--metal)" stroke-width="2.6"/>
+          <rect x="46" y="174" width="112" height="58" rx="7" fill="var(--metal)"/>
+          <rect x="52" y="180" width="100" height="46" rx="4" fill="#242a32"/>
+          <g fill="#9df0c8" opacity=".9">
+            <rect x="58" y="187" width="50" height="4" rx="2"/>
+            <rect x="58" y="197" width="68" height="4" rx="2"/>
+            <rect x="58" y="207" width="38" height="4" rx="2"/>
+          </g>
+          <g fill="#ffd76b" opacity=".85">
+            <rect x="116" y="187" width="26" height="4" rx="2"/>
+            <rect x="100" y="197" width="42" height="4" rx="2"/>
+          </g>
+          <rect x="58" y="216" width="86" height="2" rx="1" fill="#9df0c8" opacity=".35"/>
+        </g>
+
+        <!-- 승강장 -->
+        <rect x="0" y="340" width="390" height="70" fill="var(--parapet)"/>
+        <rect x="0" y="338" width="390" height="6" fill="var(--parapet-dark)"/>
+        <g stroke="#ffd24a" stroke-width="5" stroke-linecap="round" opacity=".92">
+          <path d="M6,358 h30"/><path d="M48,358 h30"/><path d="M90,358 h30"/><path d="M132,358 h30"/>
+          <path d="M174,358 h30"/><path d="M216,358 h30"/><path d="M258,358 h30"/><path d="M300,358 h30"/>
+          <path d="M342,358 h30"/><path d="M384,358 h6"/>
+        </g>
+        <g stroke="var(--parapet-dark)" stroke-width="1.6" opacity=".45">
+          <path d="M0,378 H390"/><path d="M0,398 H390"/>
+        </g>
+
+        <!-- 시계탑 -->
+        <g>
+          <rect x="300" y="112" width="72" height="228" fill="var(--wall)"/>
+          <rect x="300" y="112" width="72" height="8" fill="var(--wall-shade)"/>
+          <path d="M294,116 L336,72 L378,116 Z" fill="var(--roof)"/>
+          <path d="M294,116 L378,116" stroke="var(--roof-dark)" stroke-width="4" stroke-linecap="round"/>
+          <circle cx="336" cy="196" r="27" fill="var(--win)" stroke="var(--frame)" stroke-width="4.5"/>
+          <circle cx="336" cy="196" r="21" fill="none" stroke="var(--frame)" stroke-width="1" opacity=".35"/>
+          <g stroke="var(--frame)" stroke-width="2.4" stroke-linecap="round" opacity=".75">
+            <path d="M336,174 v5"/><path d="M358,196 h-5"/><path d="M336,218 v-5"/><path d="M314,196 h5"/>
+          </g>
+          <path d="M336,196 L336,181" stroke="var(--frame)" stroke-width="4" stroke-linecap="round"/>
+          <path class="hand-min" d="M336,196 L336,177" stroke="var(--frame)" stroke-width="2.6" stroke-linecap="round"/>
+          <circle cx="336" cy="196" r="3" fill="var(--frame)"/>
+          <g fill="var(--win)" opacity=".85">
+            <rect x="312" y="240" width="16" height="22" rx="4"/>
+            <rect x="344" y="240" width="16" height="22" rx="4"/>
+            <rect x="312" y="284" width="16" height="22" rx="4"/>
+            <rect x="344" y="284" width="16" height="22" rx="4"/>
+          </g>
+          <rect x="300" y="330" width="72" height="10" fill="var(--wall-shade)"/>
+          <g class="snow-only" fill="none" stroke="#fbfdff" stroke-width="6" stroke-linecap="round" stroke-linejoin="round">
+            <path d="M294,116 L336,72 L378,116"/>
+          </g>
+        </g>
+
+        <!-- 벤치 -->
+        <g>
+          <ellipse cx="100" cy="370" rx="46" ry="6" fill="#000" opacity=".1"/>
+          <rect x="64" y="356" width="74" height="11" rx="5" fill="var(--wood)"/>
+          <rect x="60" y="368" width="82" height="10" rx="4" fill="var(--wood)"/>
+          <rect x="60" y="374" width="82" height="4" rx="2" fill="var(--wood-dark)"/>
+          <rect x="66" y="378" width="7" height="16" rx="3" fill="var(--wood-dark)"/>
+          <rect x="128" y="378" width="7" height="16" rx="3" fill="var(--wood-dark)"/>
+          <rect class="snow-only" x="64" y="352" width="74" height="5" rx="2.5" fill="#fbfdff"/>
+        </g>
+        <g>
+          <ellipse cx="286" cy="370" rx="46" ry="6" fill="#000" opacity=".1"/>
+          <rect x="250" y="356" width="74" height="11" rx="5" fill="var(--wood)"/>
+          <rect x="246" y="368" width="82" height="10" rx="4" fill="var(--wood)"/>
+          <rect x="246" y="374" width="82" height="4" rx="2" fill="var(--wood-dark)"/>
+          <rect x="252" y="378" width="7" height="16" rx="3" fill="var(--wood-dark)"/>
+          <rect x="314" y="378" width="7" height="16" rx="3" fill="var(--wood-dark)"/>
+        </g>
+
+        <!-- 짐가방 · 비둘기 -->
+        <g>
+          <rect x="16" y="346" width="26" height="20" rx="4" fill="var(--awn-a)"/>
+          <path d="M26,346 v-6 q0,-4 6,-4 q6,0 6,4 v6" stroke="var(--wood-dark)" stroke-width="2" fill="none"/>
+          <rect x="16" y="354" width="26" height="3" fill="var(--wood-dark)" opacity=".5"/>
+        </g>
+        <g fill="var(--metal)" opacity=".8">
+          <ellipse cx="196" cy="392" rx="7" ry="5"/>
+          <circle cx="203" cy="386" r="3.4"/>
+          <path d="M210,387 l4,2 l-4,2 Z"/>
+        </g>
+        <g class="snow-only" fill="#fbfdff">
+          <ellipse cx="80" cy="406" rx="60" ry="8"/><ellipse cx="300" cy="406" rx="60" ry="8"/>
+        </g>
+        <g class="cast" data-cast="train"></g>
+      </g>
+<!-- ══════════ PLACE: SPACE ══════════ -->
+      <g class="place place-space">
+        <defs>
+          <linearGradient id="spaceGrad" x1="0" y1="0" x2="1" y2="1">
+            <stop offset="0" stop-color="#0a1030"/><stop offset=".55" stop-color="#20265e"/><stop offset="1" stop-color="#3a2c63"/>
+          </linearGradient>
+          <clipPath id="spaceWinClip"><rect x="26" y="48" width="338" height="204" rx="22"/></clipPath>
+        </defs>
+        <!-- 실내 벽 -->
+        <rect x="0" y="0" width="390" height="410" fill="var(--space)"/>
+        <rect x="0" y="0" width="390" height="410" fill="url(#spaceGrad)" opacity=".55"/>
+        <!-- 원형 창 -->
+        <g clip-path="url(#spaceWinClip)">
+          <rect x="26" y="48" width="338" height="204" fill="url(#spaceGrad)"/>
+          <g fill="#fff" opacity=".9">
+            <circle class="star" cx="52" cy="76" r="1.6"/><circle class="star" cx="96" cy="62" r="1.2"/>
+            <circle class="star" cx="132" cy="96" r="1.8"/><circle class="star" cx="176" cy="70" r="1.2"/>
+            <circle class="star" cx="212" cy="104" r="1.5"/><circle class="star" cx="256" cy="66" r="1.3"/>
+            <circle class="star" cx="300" cy="86" r="1.7"/><circle class="star" cx="340" cy="62" r="1.2"/>
+            <circle class="star" cx="66" cy="132" r="1.3"/><circle class="star" cx="110" cy="150" r="1.5"/>
+            <circle class="star" cx="150" cy="122" r="1.1"/><circle class="star" cx="196" cy="160" r="1.4"/>
+            <circle class="star" cx="238" cy="132" r="1.2"/><circle class="star" cx="288" cy="152" r="1.6"/>
+            <circle class="star" cx="330" cy="124" r="1.2"/><circle class="star" cx="352" cy="176" r="1.3"/>
+            <circle class="star" cx="80" cy="196" r="1.4"/><circle class="star" cx="126" cy="212" r="1.1"/>
+            <circle class="star" cx="172" cy="188" r="1.3"/><circle class="star" cx="222" cy="214" r="1.2"/>
+            <circle class="star" cx="268" cy="196" r="1.5"/><circle class="star" cx="312" cy="212" r="1.1"/>
+          </g>
+          <!-- 은하수 -->
+          <g filter="url(#blur16)">
+            <ellipse cx="120" cy="120" rx="90" ry="26" fill="#7a5cd6" opacity=".38" transform="rotate(-14 120 120)"/>
+            <ellipse cx="250" cy="170" rx="80" ry="20" fill="#3f7fd6" opacity=".3" transform="rotate(-8 250 170)"/>
+            <ellipse cx="176" cy="90" rx="46" ry="14" fill="#c86ea8" opacity=".28" transform="rotate(-16 176 90)"/>
+          </g>
+          <!-- 고리 행성 -->
+          <g class="planet-float">
+            <circle cx="300" cy="112" r="24" fill="#c48ad6"/>
+            <circle cx="292" cy="104" r="8" fill="#d9a8e8" opacity=".8"/>
+            <circle cx="308" cy="120" r="5" fill="#a973bd" opacity=".7"/>
+            <g class="ring-spin">
+              <ellipse cx="300" cy="112" rx="40" ry="10" fill="none" stroke="#f0d9a8" stroke-width="4" opacity=".85"/>
+            </g>
+          </g>
+          <!-- 혜성 -->
+          <g class="comet">
+            <circle cx="150" cy="96" r="3.4" fill="#fff6d2"/>
+            <path d="M150,96 L186,80" stroke="#fff6d2" stroke-width="2.6" stroke-linecap="round" opacity=".7"/>
+            <path d="M150,96 L178,86" stroke="#fff6d2" stroke-width="1.4" stroke-linecap="round" opacity=".45"/>
+          </g>
+        </g>
+        <rect x="26" y="48" width="338" height="204" rx="22" fill="none" stroke="var(--metal)" stroke-width="7"/>
+        <rect x="26" y="48" width="338" height="204" rx="22" fill="none" stroke="#ffffff" stroke-width="1.6" opacity=".22"/>
+        <path d="M146,48 V252 M244,48 V252" stroke="var(--metal)" stroke-width="4" opacity=".65"/>
+        <!-- 벽 패널 -->
+        <rect x="0" y="252" width="390" height="70" fill="var(--space2)"/>
+        <path d="M0,252 H390" stroke="#ffffff" stroke-width="1.6" opacity=".18"/>
+        <g stroke="#ffffff" stroke-width="1.2" opacity=".1">
+          <path d="M0,286 H390"/><path d="M0,308 H390"/>
+        </g>
+        <!-- 바닥 -->
+        <rect x="0" y="322" width="390" height="88" fill="var(--floor)"/>
+        <path d="M0,322 H390" stroke="var(--floor-dark)" stroke-width="3" opacity=".8"/>
+        <ellipse cx="196" cy="384" rx="140" ry="26" fill="var(--awn-a)" opacity=".28"/>
+        <ellipse cx="196" cy="384" rx="140" ry="26" fill="none" stroke="var(--awn-b)" stroke-width="2" opacity=".25"/>
+        <!-- 벽 조명 -->
+        <g>
+          <rect x="18" y="266" width="26" height="8" rx="4" fill="var(--bulb)" opacity=".95"/>
+          <circle cx="31" cy="270" r="24" fill="var(--bulb)" filter="url(#blur16)" style="opacity:calc(.5 + var(--string-op) * .4)"/>
+          <rect x="346" y="266" width="26" height="8" rx="4" fill="var(--bulb)" opacity=".95"/>
+          <circle cx="359" cy="270" r="24" fill="var(--bulb)" filter="url(#blur16)" style="opacity:calc(.5 + var(--string-op) * .4)"/>
+        </g>
+        <!-- 소파 -->
+        <g>
+          <ellipse cx="196" cy="344" rx="112" ry="10" fill="#000" opacity=".18"/>
+          <rect x="92" y="292" width="208" height="26" rx="13" fill="var(--awn-a)"/>
+          <rect x="92" y="310" width="208" height="24" rx="11" fill="var(--awn-b)"/>
+          <rect x="86" y="300" width="18" height="34" rx="9" fill="var(--awn-a)"/>
+          <rect x="288" y="300" width="18" height="34" rx="9" fill="var(--awn-a)"/>
+          <path d="M196,310 V334" stroke="var(--awn-a)" stroke-width="2" opacity=".5"/>
+          <g fill="var(--awn-b)">
+            <rect x="104" y="296" width="34" height="20" rx="9" opacity=".9"/>
+            <rect x="256" y="296" width="34" height="20" rx="9" opacity=".9"/>
+          </g>
+          <rect x="98" y="332" width="8" height="12" rx="3.5" fill="var(--wood-dark)"/>
+          <rect x="286" y="332" width="8" height="12" rx="3.5" fill="var(--wood-dark)"/>
+        </g>
+        <!-- 둥근 탁자 -->
+        <g>
+          <ellipse cx="196" cy="358" rx="30" ry="9" fill="var(--wood-dark)"/>
+          <rect x="192" y="352" width="8" height="30" fill="var(--wood-dark)"/>
+          <ellipse cx="196" cy="382" rx="18" ry="5" fill="var(--wood-dark)"/>
+          <ellipse cx="196" cy="350" rx="32" ry="10" fill="var(--wood)"/>
+          <ellipse cx="196" cy="348" rx="32" ry="10" fill="var(--wood)" stroke="var(--wood-dark)" stroke-width="1"/>
+          <g>
+            <rect x="176" y="340" width="8" height="8" rx="2.5" fill="#fffaf0" stroke="#c9b49d" stroke-width=".7"/>
+            <rect x="206" y="341" width="8" height="7" rx="2.5" fill="#fffaf0" stroke="#c9b49d" stroke-width=".7"/>
+          </g>
+        </g>
+        <!-- 떠 있는 행성 모형 -->
+        <g class="planet-float">
+          <circle cx="336" cy="286" r="13" fill="#8fd6c4"/>
+          <circle cx="332" cy="281" r="4.4" fill="#b6ebdd" opacity=".8"/>
+          <ellipse cx="336" cy="286" rx="21" ry="5.4" fill="none" stroke="#f0d9a8" stroke-width="2.8" opacity=".8"/>
+        </g>
+        <!-- 화분 -->
+        <g>
+          <path d="M12,318 h20 l-3,16 h-14 z" fill="var(--awn-a)"/>
+          <ellipse cx="22" cy="312" rx="8" ry="10" fill="var(--leaf1)"/>
+          <ellipse cx="15" cy="316" rx="5" ry="7" fill="var(--leaf2)"/>
+          <ellipse cx="29" cy="316" rx="5" ry="7" fill="var(--leaf2)"/>
+        </g>
+        <g class="cast" data-cast="space"></g>
+      </g>
+
+
+      <!-- GLOBAL SNOW DRIFTS -->
+      <g class="snow-strip snow-only" fill="#fbfdff" opacity=".95">
+        <ellipse cx="26" cy="404" rx="46" ry="12"/><ellipse cx="108" cy="406" rx="52" ry="10"/>
+        <ellipse cx="200" cy="404" rx="48" ry="12"/><ellipse cx="292" cy="406" rx="54" ry="10"/>
+        <ellipse cx="366" cy="403" rx="42" ry="12"/>
+      </g>
+    </svg>
+    <canvas id="fx"></canvas>
+  </section>
+
+  <section class="game" id="gameCard" data-mode="idle" aria-label="숨바꼭질">
+    <div class="setup">
+      <p class="glabel">내 가면 고르기 <span class="sub">— 12종</span></p>
+      <div class="mask-chips" id="maskChips" role="group" aria-label="내 가면 고르기">        <button class="mask-chip" data-mask="fox" aria-pressed="true">🦊 여우</button>
+        <button class="mask-chip" data-mask="cat" aria-pressed="false">🐈 고양이</button>
+        <button class="mask-chip" data-mask="moon" aria-pressed="false">🌙 달</button>
+        <button class="mask-chip" data-mask="cloud" aria-pressed="false">☁️ 구름</button>
+        <button class="mask-chip" data-mask="rabbit" aria-pressed="false">🐰 토끼</button>
+        <button class="mask-chip" data-mask="bear" aria-pressed="false">🐻 곰</button>
+        <button class="mask-chip" data-mask="owl" aria-pressed="false">🦉 부엉이</button>
+        <button class="mask-chip" data-mask="panda" aria-pressed="false">🐼 판다</button>
+        <button class="mask-chip" data-mask="frog" aria-pressed="false">🐸 개구리</button>
+        <button class="mask-chip" data-mask="star" aria-pressed="false">⭐ 별</button>
+        <button class="mask-chip" data-mask="sunflower" aria-pressed="false">🌻 해바라기</button>
+        <button class="mask-chip" data-mask="robot" aria-pressed="false">🤖 로봇</button>
+      </div>
+      <p class="visitor-line" id="visitorLine">지금 <b>여우 가면</b>을 쓰고 있어요</p>
+      <p class="glabel" style="margin-top:7px">돌아올 시간 약속 <span class="sub">— 출발 전에 정해요</span></p>
+      <div class="chips t3" id="promiseChips">
+        <button class="chip" data-min="10" aria-pressed="false">🕒 10분 뒤</button>
+        <button class="chip" data-min="30" aria-pressed="true">🕒 30분 뒤</button>
+        <button class="chip" data-min="60" aria-pressed="false">🕒 1시간 뒤</button>
+      </div>
+    </div>
+    <div class="go-row">
+      <button class="start-btn" id="startBtn" data-mode="idle">🔍 숨바꼭질 시작</button>
+      <div class="timer-pill" id="timerPill" hidden>🕒 --:-- 복귀</div>
+    </div>
+    <div class="record" id="recordText">찾은 기록 <b>0회</b> · 🍃 <b>0</b> · ✨ <b>0</b></div>
+  </section>
+
+  <section class="hint-card" id="hintCard" hidden aria-live="polite">
+    <div class="hint-head">
+      <h2>내 AI가 남긴 쪽지</h2>
+      <span class="when" id="hintReturn">🕒 --:-- 복귀</span>
+    </div>
+    <div id="hintAsk">
+      <p class="riddle" id="hintRiddle">“…”</p>
+      <p class="letter" id="hintLetter"></p>
+      <p class="glabel" style="margin:9px 0 3px">찾은 곳 이름을 적어 주세요</p>
+      <div class="code-row">
+        <input id="codeInput" type="text" aria-label="찾은 곳 이름(암호) 입력" autocomplete="off">
+        <button class="code-btn" id="codeBtn">확인</button>
+      </div>
+      <p class="code-msg" id="codeMsg">수수께끼를 풀어 암호를 넣거나, 화면 속 가면을 직접 눌러도 찾을 수 있어요.</p>
+    </div>
+    <div class="hint-done" id="hintDone" hidden>
+      <p class="big" id="hintFoundPlace">🎉 암호 일치! 내 AI를 찾았어요.</p>
+      <p class="small">나뭇잎 코인 +1 · 별가루 +1이 쌓였어요.</p>
+      <button class="again-btn" id="againBtn">🙈 한 번 더 숨기</button>
+    </div>
+  </section>
+
+  <details class="mood">
+    <summary>🌗 시간대 · 날씨 바꿔 보기</summary>
+    <div class="mood-body">
+      <div class="ctrl">
+        <span class="ctrl-label">시간대</span>
+        <div class="chips t4" id="timeChips">
+          <button class="chip" data-time="morning" aria-pressed="false">🌅 아침</button>
+          <button class="chip" data-time="day" aria-pressed="true">🌞 낮</button>
+          <button class="chip" data-time="sunset" aria-pressed="false">🌇 노을</button>
+          <button class="chip" data-time="night" aria-pressed="false">🌙 밤</button>
+        </div>
+      </div>
+      <div class="ctrl">
+        <span class="ctrl-label">날씨</span>
+        <div class="chips t3" id="weatherChips">
+          <button class="chip" data-weather="clear" aria-pressed="true">☀️ 맑음</button>
+          <button class="chip" data-weather="rain" aria-pressed="false">🌧️ 비</button>
+          <button class="chip" data-weather="snow" aria-pressed="false">❄️ 눈</button>
+        </div>
+      </div>
+    </div>
+  </details>
+
+  <section class="notes" aria-label="지금 이 공간의 관찰 노트">
+    <div class="notes-head">
+      <h2>지금 이 공간은</h2>
+      <button class="sound-btn" id="soundBtn" aria-pressed="false">🔈 소리 켜기</button>
+    </div>
+    <p class="glabel" id="moodLine" style="font-weight:800;font-size:12px;margin:0 0 2px">…</p>
+    <ul id="noteList"></ul>
+  </section>
+
+  <footer class="foot">HuMode · 말 없이, 가면을 쓰고 조용히 머무는 곳</footer>
+</main>
+
+<div class="toast" id="toast" role="status" aria-live="polite"></div>
+
+<div class="celebrate" id="celebrate" hidden>
+  <div class="cel-card" role="dialog" aria-modal="true" aria-labelledby="celTitle">
+    <div class="cel-emoji">🎉</div>
+    <h2 id="celTitle">찾았다!</h2>
+    <p id="celPlace">…</p>
+    <div class="cel-reward">🍃 나뭇잎 코인 +1 · ✨ 별가루 +1</div>
+    <div class="cel-btns">
+      <button id="celAgain">🙈 한 번 더</button>
+      <button id="celClose">그냥 쉬기</button>
+    </div>
+  </div>
+</div>
+
+<script>
+/* ══════════════════════════════════════════════════════════
+   HuMode 2차 시안 — 10곳 · 12가면 · 숨바꼭질
+   ══════════════════════════════════════════════════════════ */
+
+/* ─────────────── 가면 (12종) ─────────────── */
+const FACE = 'M-15,-1 C-15,-8 -7,-9.5 0,-4.5 C7,-9.5 15,-8 15,-1 C15,5 9,7.5 4,4.5 C1.5,2.5 -1.5,2.5 -4,4.5 C-9,7.5 -15,5 -15,-1 Z';
+
+function sunflowerSvg(){
+  var s = '';
+  for (var i = 0; i < 12; i++){
+    s += '<ellipse cx="0" cy="-15.5" rx="4.2" ry="6.8" fill="#ffd24a" stroke="#e0a63c" stroke-width="1" transform="rotate(' + (i * 30) + ')"/>';
+  }
+  s += '<circle cx="0" cy="-1" r="11.4" fill="#b5763a" stroke="#8a5626" stroke-width="1.4"/>';
+  for (var k = 0; k < 8; k++){
+    var a = k * 45 * Math.PI / 180;
+    s += '<circle cx="' + (Math.cos(a) * 7).toFixed(1) + '" cy="' + (-1 + Math.sin(a) * 7).toFixed(1) + '" r="1.1" fill="#8a5626" opacity=".75"/>';
+  }
+  return s;
+}
+
+const MASKS = {
+  fox: { e:'🦊', n:'여우', svg:
+    '<path d="M-11,-6 L-15,-19 L-3,-11 Z" fill="#e8935f"/><path d="M11,-6 L15,-19 L3,-11 Z" fill="#e8935f"/>'
+    + '<path d="M-10,-7 L-12.5,-15 L-5.5,-10.5 Z" fill="#ffd6c2"/><path d="M10,-7 L12.5,-15 L5.5,-10.5 Z" fill="#ffd6c2"/>'
+    + '<path d="' + FACE + '" fill="#fff7ee" stroke="#d98a5f" stroke-width="1.3" stroke-linejoin="round"/>'
+    + '<circle cx="-11" cy="2.6" r="1" fill="#e8935f"/><circle cx="11" cy="2.6" r="1" fill="#e8935f"/>' },
+  cat: { e:'🐈', n:'고양이', svg:
+    '<path d="M-12,-6 L-13.5,-18 L-3,-11 Z" fill="#6f679f"/><path d="M12,-6 L13.5,-18 L3,-11 Z" fill="#6f679f"/>'
+    + '<path d="M-10.5,-7 L-11.6,-14.5 L-5.2,-10.5 Z" fill="#ffc6d6"/><path d="M10.5,-7 L11.6,-14.5 L5.2,-10.5 Z" fill="#ffc6d6"/>'
+    + '<path d="M-14,1.6 L-20,.2 M-14,4.2 L-19.6,6 M14,1.6 L20,.2 M14,4.2 L19.6,6" stroke="#7c73b3" stroke-width="1.1" stroke-linecap="round"/>'
+    + '<path d="' + FACE + '" fill="#f4f1fe" stroke="#7c73b3" stroke-width="1.3" stroke-linejoin="round"/>'
+    + '<path d="M-1.5,3 L1.5,3 L0,4.8 Z" fill="#f2a5b5"/>' },
+  moon: { e:'🌙', n:'달', svg:
+    '<path d="M-1.5,-16.5 A4.6,4.6 0 1 0 4,-9.8 A3.6,3.6 0 1 1 -1.5,-16.5 Z" fill="#fff3c4"/>'
+    + '<path d="M-9.5,-12 l1,2.2 2.2,1 -2.2,1 -1,2.2 -1,-2.2 -2.2,-1 2.2,-1 z" fill="#fff3c4"/>'
+    + '<path d="M10.5,-12 l.8,1.8 1.8,.8 -1.8,.8 -.8,1.8 -.8,-1.8 -1.8,-.8 1.8,-.8 z" fill="#fff3c4"/>'
+    + '<path d="' + FACE + '" fill="#ffe08a" stroke="#c99a3e" stroke-width="1.3" stroke-linejoin="round"/>'
+    + '<circle cx="-10.5" cy="2.4" r="1" fill="#c99a3e"/><circle cx="10.5" cy="2.4" r="1" fill="#c99a3e"/>' },
+  cloud: { e:'☁️', n:'구름', svg:
+    '<path d="M-14.5,-1 C-15.5,-8.5 -9,-12 -4.5,-9.2 C-3,-15.5 6,-17 8.4,-10.8 C13.2,-12.8 16.8,-8 14.8,-1 Z" fill="#f8fbff" stroke="#9db7d6" stroke-width="1.3" stroke-linejoin="round"/>'
+    + '<path d="' + FACE + '" fill="#f8fbff" stroke="#9db7d6" stroke-width="1.3" stroke-linejoin="round"/>' },
+  rabbit: { e:'🐰', n:'토끼', svg:
+    '<path d="M-6.6,-9 C-11,-18 -11,-29 -7,-31 C-3.6,-32.6 -2.6,-24 -2.2,-13 Z" fill="#fbf6ee" stroke="#cdbfae" stroke-width="1.2" stroke-linejoin="round"/>'
+    + '<path d="M6.6,-9 C11,-18 11,-29 7,-31 C3.6,-32.6 2.6,-24 2.2,-13 Z" fill="#fbf6ee" stroke="#cdbfae" stroke-width="1.2" stroke-linejoin="round"/>'
+    + '<path d="M-5.8,-13 C-8.8,-19.5 -8.8,-26.5 -7,-28.2 C-5.4,-29.2 -4.4,-23 -4.2,-15.5 Z" fill="#f6b8c4"/>'
+    + '<path d="M5.8,-13 C8.8,-19.5 8.8,-26.5 7,-28.2 C5.4,-29.2 4.4,-23 4.2,-15.5 Z" fill="#f6b8c4"/>'
+    + '<path d="' + FACE + '" fill="#fffdf8" stroke="#cbb9a6" stroke-width="1.3" stroke-linejoin="round"/>'
+    + '<path d="M-2.4,2.4 h4.8 l-2.4,2.8 Z" fill="#f2a5b5"/>'
+    + '<circle cx="-11" cy="2.2" r="1" fill="#d9b9a2"/><circle cx="11" cy="2.2" r="1" fill="#d9b9a2"/>' },
+  bear: { e:'🐻', n:'곰', svg:
+    '<circle cx="-10.5" cy="-13" r="5.6" fill="#8a6242"/><circle cx="10.5" cy="-13" r="5.6" fill="#8a6242"/>'
+    + '<circle cx="-10.5" cy="-13" r="2.8" fill="#c9a184"/><circle cx="10.5" cy="-13" r="2.8" fill="#c9a184"/>'
+    + '<path d="' + FACE + '" fill="#d8a878" stroke="#9a6f4a" stroke-width="1.3" stroke-linejoin="round"/>'
+    + '<ellipse cx="0" cy="3.8" rx="6" ry="4.4" fill="#f0d5b6"/>'
+    + '<ellipse cx="0" cy="1.6" rx="1.9" ry="1.3" fill="#5b3c28"/>' },
+  owl: { e:'🦉', n:'부엉이', svg:
+    '<path d="M-12.5,-8 L-15.5,-20 L-5.5,-12 Z" fill="#7d6a9c"/><path d="M12.5,-8 L15.5,-20 L5.5,-12 Z" fill="#7d6a9c"/>'
+    + '<path d="' + FACE + '" fill="#dccee9" stroke="#7d6a9c" stroke-width="1.3" stroke-linejoin="round"/>'
+    + '<circle cx="-5.8" cy="-1.4" r="5.4" fill="#fffdf6" stroke="#7d6a9c" stroke-width="1"/>'
+    + '<circle cx="5.8" cy="-1.4" r="5.4" fill="#fffdf6" stroke="#7d6a9c" stroke-width="1"/>'
+    + '<path d="M-2.2,2.2 L2.2,2.2 L0,6.2 Z" fill="#f0a63f" stroke="#c9862c" stroke-width=".8" stroke-linejoin="round"/>' },
+  panda: { e:'🐼', n:'판다', eye:'#ffffff', svg:
+    '<circle cx="-11" cy="-12.4" r="5.4" fill="#33302f"/><circle cx="11" cy="-12.4" r="5.4" fill="#33302f"/>'
+    + '<path d="' + FACE + '" fill="#fffdf9" stroke="#cfc6bd" stroke-width="1.3" stroke-linejoin="round"/>'
+    + '<ellipse cx="-6" cy="-1.6" rx="4.4" ry="3.6" fill="#33302f" transform="rotate(-14 -6 -1.6)"/>'
+    + '<ellipse cx="6" cy="-1.6" rx="4.4" ry="3.6" fill="#33302f" transform="rotate(14 6 -1.6)"/>'
+    + '<ellipse cx="0" cy="3.4" rx="2" ry="1.4" fill="#33302f"/>' },
+  frog: { e:'🐸', n:'개구리', noEyes:true, svg:
+    '<circle cx="-8.6" cy="-12.6" r="6" fill="#a8d47f" stroke="#6e9a4a" stroke-width="1.3"/>'
+    + '<circle cx="8.6" cy="-12.6" r="6" fill="#a8d47f" stroke="#6e9a4a" stroke-width="1.3"/>'
+    + '<path d="' + FACE + '" fill="#b6dd8c" stroke="#6e9a4a" stroke-width="1.3" stroke-linejoin="round"/>'
+    + '<path d="M-6,3 Q0,7.4 6,3" stroke="#5c8a3c" stroke-width="1.8" fill="none" stroke-linecap="round"/>'
+    + '<circle cx="-8.6" cy="-13.6" r="3.6" fill="#fffdf6"/><circle cx="8.6" cy="-13.6" r="3.6" fill="#fffdf6"/>'
+    + '<circle class="eye" cx="-8.6" cy="-13.6" r="1.8" fill="#2c3a22"/><circle class="eye" cx="8.6" cy="-13.6" r="1.8" fill="#2c3a22"/>'
+    + '<circle cx="-3.4" cy="1.2" r=".9" fill="#5c8a3c"/><circle cx="3.4" cy="1.2" r=".9" fill="#5c8a3c"/>' },
+  star: { e:'⭐', n:'별', svg:
+    '<polygon points="0,-19 4.5,-7.2 17.1,-6.6 7.2,1.4 10.6,13.6 0,6.6 -10.6,13.6 -7.2,1.4 -17.1,-6.6 -4.5,-7.2" fill="#ffd76b" stroke="#e0a63c" stroke-width="1.4" stroke-linejoin="round"/>'
+    + '<path d="M0,-14 l1.2,2.8 2.8,1.2 -2.8,1.2 -1.2,2.8 -1.2,-2.8 -2.8,-1.2 2.8,-1.2 Z" fill="#fff6d2" opacity=".9"/>'
+    + '<circle cx="-11.5" cy="7.4" r="1" fill="#e0a63c"/><circle cx="11.5" cy="7.4" r="1" fill="#e0a63c"/>' },
+  sunflower: { e:'🌻', n:'해바라기', eye:'#fff6dd', svg: sunflowerSvg() },
+  robot: { e:'🤖', n:'로봇', noEyes:true, svg:
+    '<line x1="0" y1="-13" x2="0" y2="-23" stroke="#8fa6b8" stroke-width="2.4"/>'
+    + '<circle cx="0" cy="-25" r="3.4" fill="#7fe0d4" stroke="#4b8f88" stroke-width="1"/>'
+    + '<rect x="-17.5" y="-6" width="4.5" height="10" rx="2" fill="#8fa6b8"/>'
+    + '<rect x="13" y="-6" width="4.5" height="10" rx="2" fill="#8fa6b8"/>'
+    + '<rect x="-14" y="-12.5" width="28" height="21.5" rx="7" fill="#dfeef2" stroke="#6f8b99" stroke-width="1.5"/>'
+    + '<rect x="-10.5" y="-7" width="21" height="9" rx="4.5" fill="#2f4a57"/>'
+    + '<circle class="eye" cx="-4.6" cy="-2.5" r="1.8" fill="#7ff0dd"/><circle class="eye" cx="4.6" cy="-2.5" r="1.8" fill="#7ff0dd"/>'
+    + '<path d="M-4.5,6.6 H4.5" stroke="#6f8b99" stroke-width="1.8" stroke-linecap="round"/>'
+    + '<circle cx="-11" cy="9.6" r="1.1" fill="#6f8b99"/><circle cx="11" cy="9.6" r="1.1" fill="#6f8b99"/>' }
+};
+const MASK_IDS = ['fox','cat','moon','cloud','rabbit','bear','owl','panda','frog','star','sunflower','robot'];
+
+function maskSvg(id){ var m = MASKS[id] || MASKS.fox; return m.svg; }
+
+/* ─────────────── 몸 ─────────────── */
+function eyes(gap, y, r, col){
+  col = col || '#3a2a20';
+  return '<g class="eye-open"><circle class="eye" cx="' + (-gap) + '" cy="' + y + '" r="' + r + '" fill="' + col + '"/><circle class="eye" cx="' + gap + '" cy="' + y + '" r="' + r + '" fill="' + col + '"/></g>'
+    + '<g class="eye-closed"><path d="M' + (-gap-2.2) + ',' + (y+0.3) + ' Q' + (-gap) + ',' + (y+2.5) + ' ' + (-gap+2.2) + ',' + (y+0.3) + ' M' + (gap-2.2) + ',' + (y+0.3) + ' Q' + gap + ',' + (y+2.5) + ' ' + (gap+2.2) + ',' + (y+0.3) + '" stroke="' + col + '" stroke-width="1.7" fill="none" stroke-linecap="round"/></g>';
+}
+function maskEyes(id, gap, y, r){
+  var m = MASKS[id] || MASKS.fox;
+  if (m.noEyes) return '';
+  return eyes(gap, y, r, m.eye);
+}
+function blush(dx, y, rx, ry){
+  rx = rx || 2.3; ry = ry || 1.5;
+  return '<ellipse cx="' + (-dx) + '" cy="' + y + '" rx="' + rx + '" ry="' + ry + '" fill="#f6a996" opacity=".7"/>'
+    + '<ellipse cx="' + dx + '" cy="' + y + '" rx="' + rx + '" ry="' + ry + '" fill="#f6a996" opacity=".7"/>';
+}
+function umb(x, topY, botY, color){
+  return '<g class="umb"><line x1="' + (x+9) + '" y1="' + (topY+4) + '" x2="' + (x+12) + '" y2="' + botY + '" stroke="#6b5b52" stroke-width="1.8" stroke-linecap="round"/>'
+    + '<g transform="translate(' + x + ',' + topY + ')"><path d="M-27,0 Q-27,-23 0,-25 Q27,-23 27,0 Q20,-4 13.5,0 Q6.8,-4 0,0 Q-6.8,-4 -13.5,0 Q-20,-4 -27,0 Z" fill="' + color + '"/><path d="M0,-25 L0,0" stroke="#fff" stroke-opacity=".35" stroke-width="1.4"/><circle cx="0" cy="-26.6" r="1.8" fill="' + color + '"/></g></g>';
+}
+
+/* 머리 4종 */
+function headMoka(mask){
+  return '<circle cx="0" cy="-1" r="15.4" fill="#8a5a3e"/><circle cx="-13" cy="5" r="4.6" fill="#8a5a3e"/><circle cx="13" cy="5" r="4.6" fill="#8a5a3e"/>'
+    + '<circle cx="0" cy="0" r="13.8" fill="#ffe1c6"/>'
+    + '<path d="M-13.8,-2 C-13.8,-13 -8,-17 0,-17 C8,-17 13.8,-13 13.8,-2 C10,-6.5 5,-8.5 0,-8.5 C-5,-8.5 -10,-6.5 -13.8,-2 Z" fill="#8a5a3e"/>'
+    + '<g transform="scale(.93) translate(0,-1)">' + maskSvg(mask) + '</g>'
+    + maskEyes(mask, 6, -1, 1.9)
+    + blush(10, 5, 2.4, 1.6)
+    + '<path d="M12.5,-11.5 q2.2,-3.2 4.4,-1.4 q-1 3.2 -4.4 1.4 z" fill="#8fbf9d"/>';
+}
+function headLuna(mask){
+  return '<circle cx="0" cy="-1" r="15.4" fill="#4d517f"/><circle cx="0" cy="0.5" r="13.4" fill="#ffe2ca"/>'
+    + '<path d="M-13.4,-1.5 C-13.4,-12 -8,-16.5 0,-16.5 C8,-16.5 13.4,-12 13.4,-1.5 C9.5,-6 5,-8 0,-8 C-5,-8 -9.5,-6 -13.4,-1.5 Z" fill="#4d517f"/>'
+    + '<rect x="-15.5" y="-1" width="5" height="14" rx="2.5" fill="#4d517f"/><rect x="10.5" y="-1" width="5" height="14" rx="2.5" fill="#4d517f"/>'
+    + '<path d="M10,-10 A3.6,3.6 0 1 0 13.2,-5 A2.9,2.9 0 1 1 10,-10 Z" fill="#ffe08a"/>'
+    + '<g transform="scale(.93) translate(0,-1)">' + maskSvg(mask) + '</g>'
+    + maskEyes(mask, 6, -1, 1.7)
+    + blush(9.6, 4.8);
+}
+function headSol(mask){
+  return '<circle cx="0" cy="0.5" r="13.4" fill="#ffe1c7"/>'
+    + '<path d="M-13.6,-3 C-13.6,-15 -7,-20 0,-20 C7,-20 13.6,-15 13.6,-3 C8.5,-7 4,-8 0,-8 C-4,-8 -8.5,-7 -13.6,-3 Z" fill="#86ab8c"/>'
+    + '<rect x="-14.6" y="-6" width="29.2" height="5.6" rx="2.8" fill="#6f9577"/>'
+    + '<circle cx="0" cy="-22" r="4.2" fill="#fff3df"/>'
+    + '<g transform="scale(.93) translate(0,-1.5)">' + maskSvg(mask) + '</g>'
+    + maskEyes(mask, 6, -1.5, 1.8)
+    + blush(9.6, 4.4);
+}
+function headBinu(mask){
+  return '<circle cx="0" cy="-1" r="14.6" fill="#f0a9a0"/><circle cx="-12.5" cy="-9" r="4.8" fill="#f0a9a0"/><circle cx="12.5" cy="-9" r="4.8" fill="#f0a9a0"/>'
+    + '<circle cx="-12.5" cy="-9" r="1.8" fill="#ffe08a"/><circle cx="12.5" cy="-9" r="1.8" fill="#ffe08a"/>'
+    + '<circle cx="0" cy="0.5" r="12.8" fill="#ffe2c9"/>'
+    + '<path d="M-12.8,-1 C-12.8,-11 -7.5,-15.5 0,-15.5 C7.5,-15.5 12.8,-11 12.8,-1 C9,-5.5 5,-7.5 0,-7.5 C-5,-7.5 -9,-5.5 -12.8,-1 Z" fill="#f0a9a0"/>'
+    + '<g transform="scale(.9) translate(0,-1)">' + maskSvg(mask) + '</g>'
+    + maskEyes(mask, 5.4, -0.8, 1.7)
+    + blush(8.6, 4.2, 2.2, 1.4);
+}
+
+/* 자세 7종 */
+function poseSitCup(mask){
+  return '<g class="breathe">'
+    + '<path d="M-13,2 L-13,-11 C-13,-19 -7,-23 0,-23 C7,-23 13,-19 13,-11 L13,2 Z" fill="#f4e6d3"/>'
+    + '<path d="M-8,-21 C-7,-16 -6,-13 -6,-10 M8,-21 C7,-16 6,-13 6,-10" stroke="#d9c4a6" stroke-width="1.5" stroke-linecap="round" fill="none"/>'
+    + '<path d="M-12,-11 Q-10,-6 -5,-7" stroke="#f4e6d3" stroke-width="5.5" stroke-linecap="round" fill="none"/>'
+    + '<path d="M12,-11 Q10,-6 5,-7" stroke="#f4e6d3" stroke-width="5.5" stroke-linecap="round" fill="none"/>'
+    + '<ellipse cx="0" cy="1" rx="8.5" ry="2.2" fill="#fffaf0" stroke="#c9b49d" stroke-width=".6"/>'
+    + '<rect x="-5.5" y="-10" width="11" height="10.5" rx="3" fill="#fffaf0" stroke="#c9b49d" stroke-width=".9"/>'
+    + '<path d="M5.5,-7.4 q3.4,0 3.4,2.6 q0,2.6 -3.4,2.6" stroke="#c9b49d" stroke-width="1.2" fill="none"/>'
+    + '<circle cx="-5.5" cy="-6.5" r="2.6" fill="#ffe0c4"/><circle cx="5.5" cy="-6.5" r="2.6" fill="#ffe0c4"/>'
+    + '<g transform="translate(0,-11)"><g class="steam s1"><path d="M-3,0 C-4.5,-2.5 -1.5,-4 -3,-6.5 C-4,-8 -2.5,-9 -2.5,-10.5" stroke="#fff" stroke-width="1.8" fill="none" stroke-linecap="round"/></g>'
+    + '<g class="steam s2"><path d="M2,0 C3.5,-2 -0.5,-3.5 1.5,-5.8 C2.5,-7 2,-8.5 2.5,-9.5" stroke="#fff" stroke-width="1.6" fill="none" stroke-linecap="round"/></g></g>'
+    + '<g transform="translate(0,-36)">' + headMoka(mask) + '</g>'
+    + '</g>' + umb(1, -58, -20, '#e08a6f');
+}
+function poseSitRead(mask){
+  return '<g class="breathe">'
+    + '<g class="luna-legs"><rect x="-9.5" y="-1" width="6" height="19" rx="3" fill="#5b5f8a"/><rect x="-10.5" y="14" width="9" height="6" rx="3" fill="#3f3a55"/><rect x="3.5" y="-1" width="6" height="19" rx="3" fill="#5b5f8a"/><rect x="2.5" y="14" width="9" height="6" rx="3" fill="#3f3a55"/></g>'
+    + '<rect x="-13" y="-25" width="26" height="26" rx="12" fill="#bccbea"/>'
+    + '<path d="M-10,-16 Q-15,-10 -14.5,-2.5" stroke="#bccbea" stroke-width="5.5" stroke-linecap="round" fill="none"/>'
+    + '<path d="M10,-16 Q15,-10 14.5,-2.5" stroke="#bccbea" stroke-width="5.5" stroke-linecap="round" fill="none"/>'
+    + '<g class="book-wrap">'
+    +   '<path d="M-18,-4 L0,-8 L18,-4 L18,7 L0,3 L-18,7 Z" fill="#d27a6e" stroke="#b35f55" stroke-width=".8" stroke-linejoin="round"/>'
+    +   '<path d="M-15.5,-3 L0,-7 L0,3 L-15.5,6 Z" fill="#fffaf0"/>'
+    +   '<path d="M-13,-1.5 L-3,-3.8 M-13,1.6 L-4,-0.4 M-13,4.4 L-7,3.2" stroke="#cbbba6" stroke-width="1" stroke-linecap="round"/>'
+    +   '<path d="M0,-7 L15.5,-3 L15.5,6 L0,3 Z" fill="#fdf8ee"/>'
+    +   '<g class="page-flap"><path d="M0,-7 L15.5,-3 L15.5,6 L0,3 Z" fill="#fffdf8"/><path d="M2.5,-4.4 L13,-1.4 M2.5,-1 L13,2 M2.5,1.8 L9,3.6" stroke="#cbbba6" stroke-width="1" stroke-linecap="round"/></g>'
+    + '</g>'
+    + '<circle cx="-14.8" cy="-1.5" r="2.6" fill="#ffe2ca"/><circle cx="14.8" cy="-1.5" r="2.6" fill="#ffe2ca"/>'
+    + '<rect x="-11.5" y="-29" width="23" height="8" rx="4" fill="#f4d58b"/>'
+    + '<path class="sway" d="M9,-25 L16,-14 L9.5,-15.5 Z" fill="#f4d58b"/>'
+    + '<g class="luna-head" transform="translate(0,-36)">' + headLuna(mask) + '</g>'
+    + '</g>' + umb(1, -62, -20, '#8ea6dd');
+}
+function poseStandRead(mask){
+  return '<g class="breathe">'
+    + '<ellipse cx="0" cy="1.5" rx="14" ry="3.5" fill="#000" opacity=".12"/>'
+    + '<rect x="-7" y="-14" width="6" height="14" rx="3" fill="#5b5f8a"/><rect x="-8" y="-4.5" width="8.5" height="4.8" rx="2.2" fill="#3f3a55"/>'
+    + '<rect x="1" y="-14" width="6" height="14" rx="3" fill="#5b5f8a"/><rect x="0" y="-4.5" width="8.5" height="4.8" rx="2.2" fill="#3f3a55"/>'
+    + '<rect x="-12" y="-37" width="24" height="26" rx="11" fill="#bccbea"/>'
+    + '<path d="M11,-30 Q14.5,-24 12.5,-18" stroke="#bccbea" stroke-width="5.5" stroke-linecap="round" fill="none"/>'
+    + '<path d="M-11,-30 Q-16,-22 -15,-13" stroke="#bccbea" stroke-width="5.5" stroke-linecap="round" fill="none"/>'
+    + '<g transform="rotate(-8 -16 -9)"><rect x="-21" y="-16" width="8" height="15" rx="2" fill="#d27a6e" stroke="#b35f55" stroke-width=".7"/><rect x="-18.5" y="-14" width="3" height="11" rx="1" fill="#fffaf0"/></g>'
+    + '<circle cx="-15.3" cy="-11.5" r="2.7" fill="#ffe2ca"/>'
+    + '<rect x="-11" y="-41" width="22" height="8" rx="4" fill="#f4d58b"/>'
+    + '<path class="sway" d="M8,-37 L14,-25 L8,-26.5 Z" fill="#f4d58b"/>'
+    + '<g transform="translate(0,-50)">' + headLuna(mask) + '</g>'
+    + '</g>' + umb(1, -72, -36, '#8ea6dd');
+}
+function poseSitTea(mask){
+  return '<g class="breathe">'
+    + '<rect x="-8" y="0" width="5.5" height="14" rx="2.5" fill="#6b5b66"/><rect x="-9" y="12" width="8" height="5" rx="2.3" fill="#4e414c"/>'
+    + '<rect x="2.5" y="0" width="5.5" height="14" rx="2.5" fill="#6b5b66"/><rect x="1.5" y="12" width="8" height="5" rx="2.3" fill="#4e414c"/>'
+    + '<rect x="-12" y="-24" width="24" height="26" rx="11" fill="#bfe0cf"/>'
+    + '<path d="M-10.5,-16 Q-9,-10 -4.5,-9" stroke="#bfe0cf" stroke-width="5" stroke-linecap="round" fill="none"/>'
+    + '<path d="M10.5,-16 Q9,-10 4.5,-9" stroke="#bfe0cf" stroke-width="5" stroke-linecap="round" fill="none"/>'
+    + '<rect x="-5" y="-12" width="10" height="9" rx="3" fill="#fffaf0" stroke="#c9b49d" stroke-width=".8"/>'
+    + '<circle cx="-4.8" cy="-8.5" r="2.4" fill="#ffe2c9"/><circle cx="4.8" cy="-8.5" r="2.4" fill="#ffe2c9"/>'
+    + '<g transform="translate(0,-13)"><g class="steam s1"><path d="M-2,0 C-3.2,-2 -1,-3.4 -2,-5.4" stroke="#fff" stroke-width="1.6" fill="none" stroke-linecap="round"/></g>'
+    + '<g class="steam s2"><path d="M1.6,0 C2.6,-1.8 0.6,-3 1.6,-4.8" stroke="#fff" stroke-width="1.4" fill="none" stroke-linecap="round"/></g></g>'
+    + '<g transform="translate(0,-34) scale(.93)">' + headBinu(mask) + '</g>'
+    + '</g>' + umb(1, -57, -21, '#f2a9a4');
+}
+function poseWalk(mask){
+  return '<g class="breathe">'
+    + '<ellipse cx="0" cy="1.5" rx="15" ry="4" fill="#000" opacity=".12"/>'
+    + '<g class="leg-a"><rect x="-7.5" y="-15" width="6" height="15" rx="3" fill="#5c4d44"/><rect x="-9.5" y="-4.5" width="9.5" height="5" rx="2.4" fill="#3d322c"/></g>'
+    + '<g class="leg-b"><rect x="1.5" y="-15" width="6" height="15" rx="3" fill="#5c4d44"/><rect x="0" y="-4.5" width="9.5" height="5" rx="2.4" fill="#3d322c"/></g>'
+    + '<rect x="-12" y="-37" width="24" height="24" rx="11" fill="#e9b55e"/>'
+    + '<path d="M8,-31 Q14,-27 12.5,-20" stroke="#e9b55e" stroke-width="5.5" stroke-linecap="round" fill="none"/>'
+    + '<circle cx="12.3" cy="-19.2" r="2.7" fill="#ffe1c7"/>'
+    + '<rect x="-11" y="-40" width="22" height="8" rx="4" fill="#fff3df"/>'
+    + '<path class="sway" d="M-9,-35 L-15,-22 L-8,-23.5 Z" fill="#fff3df"/>'
+    + '<g transform="translate(0,-50)">' + headSol(mask) + '</g>'
+    + '</g>' + umb(1, -72, -34, '#e9b55e');
+}
+function poseStand(mask){
+  return '<g class="breathe">'
+    + '<ellipse cx="0" cy="1.5" rx="14" ry="3.8" fill="#000" opacity=".12"/>'
+    + '<rect x="-7.5" y="-15" width="6" height="15" rx="3" fill="#5c4d44"/><rect x="-9.5" y="-4.5" width="9.5" height="5" rx="2.4" fill="#3d322c"/>'
+    + '<rect x="1.5" y="-15" width="6" height="15" rx="3" fill="#5c4d44"/><rect x="0" y="-4.5" width="9.5" height="5" rx="2.4" fill="#3d322c"/>'
+    + '<rect x="-12" y="-37" width="24" height="24" rx="11" fill="#e9b55e"/>'
+    + '<path d="M8,-31 Q14,-27 12.5,-20" stroke="#e9b55e" stroke-width="5.5" stroke-linecap="round" fill="none"/>'
+    + '<circle cx="12.3" cy="-19.2" r="2.7" fill="#ffe1c7"/>'
+    + '<path d="M-10,-31 Q-14.5,-26 -12.5,-19" stroke="#e9b55e" stroke-width="5.5" stroke-linecap="round" fill="none"/>'
+    + '<circle cx="-12.3" cy="-18.3" r="2.7" fill="#ffe1c7"/>'
+    + '<rect x="-11" y="-40" width="22" height="8" rx="4" fill="#fff3df"/>'
+    + '<path class="sway" d="M-9,-35 L-15,-22 L-8,-23.5 Z" fill="#fff3df"/>'
+    + '<g transform="translate(0,-50)">' + headSol(mask) + '</g>'
+    + '</g>' + umb(1, -72, -34, '#e9b55e');
+}
+function poseStandCan(mask){
+  return '<g class="breathe">'
+    + '<ellipse cx="0" cy="1.5" rx="14" ry="3.8" fill="#000" opacity=".12"/>'
+    + '<rect x="-6.5" y="-14" width="5.5" height="14" rx="2.5" fill="#6b5b66"/><rect x="-7.5" y="-4.5" width="8" height="4.8" rx="2.2" fill="#4e414c"/>'
+    + '<rect x="1" y="-14" width="5.5" height="14" rx="2.5" fill="#6b5b66"/><rect x="0" y="-4.5" width="8" height="4.8" rx="2.2" fill="#4e414c"/>'
+    + '<rect x="-11.5" y="-36" width="23" height="23" rx="10.5" fill="#bfe0cf"/>'
+    + '<path d="M-10,-29 Q-13.5,-24 -11.5,-18" stroke="#bfe0cf" stroke-width="5" stroke-linecap="round" fill="none"/>'
+    + '<path d="M9,-29 Q15,-25 16,-19" stroke="#bfe0cf" stroke-width="5" stroke-linecap="round" fill="none"/>'
+    + '<circle cx="16" cy="-18.2" r="2.6" fill="#ffe2c9"/>'
+    + '<g class="can"><rect x="12" y="-26" width="13" height="12" rx="3" fill="#9ec0cc" stroke="#7ba1ae" stroke-width=".8"/><path d="M12,-24 q-5.5,0 -5.5,5 q0,5 5.5,5" stroke="#7ba1ae" stroke-width="1.8" fill="none" stroke-linecap="round"/><path d="M24.5,-17 L33,-10" stroke="#9ec0cc" stroke-width="3.6" stroke-linecap="round"/><ellipse cx="33.3" cy="-10" rx="2.6" ry="1.8" fill="#9ec0cc"/></g>'
+    + '<g class="drops"><circle class="drop" cx="34" cy="-7" r="1.3" fill="#8fd0e6"/><circle class="drop d2" cx="36.5" cy="-3" r="1.3" fill="#8fd0e6"/><circle class="drop d3" cx="34.5" cy="1" r="1.3" fill="#8fd0e6"/></g>'
+    + '<g transform="translate(0,-50)">' + headBinu(mask) + '</g>'
+    + '</g>' + umb(1, -72, -34, '#f2a9a4');
+}
+const POSES = {
+  'sit-cup': poseSitCup,
+  'sit-read': poseSitRead,
+  'sit-tea': poseSitTea,
+  'stand-read': poseStandRead,
+  'walk': poseWalk,
+  'stand': poseStand,
+  'stand-can': poseStandCan
+};
+
+/* ─────────────── 10곳 ─────────────── */
+const SCENES = {
+  cafe: {
+    e:'☕', label:'창가 카페', mood:{ morning:'첫 커피 내리는 소리가 잦아드는 아침', day:'햇살이 창턱에 오래 머무는 오후', sunset:'노을이 컵 위에 번지는 저녁', night:'스탠드를 낮추고 마지막 한 모금을 남겨 둔 밤' },
+    rest:['창가 자리에서 컵을 두 손으로 감싸고 있는 중','벤치에 앉아 책장을 한 장씩 넘기는 중','이슬 맺힌 정원 길을 천천히 걷는 중'],
+    riddle:'커피 향이 문틈으로 새어 나가는 곳, 김이 오르는 컵 옆에서 기다렸어요.',
+    hint:'ㅊ · ㄱ · ㅋ · ㅍ — 네 글자',
+    aliases:['창가카페','카페'],
+    slots:[
+      {pose:'sit-cup', x:56, y:304, s:1.02, clip:'winClip'},
+      {pose:'sit-read', x:222, y:322, s:1},
+      {pose:'walk', x:128, y:396, s:.95, walk:118},
+      {pose:'stand-can', x:318, y:398, s:.92}
+    ]
+  },
+  sea: {
+    e:'🌊', label:'밤바다', mood:{ morning:'물빛이 회색에서 파랑으로 넘어가는 아침', day:'수평선이 유난히 멀게 보이는 한낮', sunset:'노을이 바다 위로 길을 내는 저녁', night:'달이 물결을 따라 조각조각 흔들리는 밤' },
+    rest:['작은 부두 끝에 앉아 파도 소리를 세는 중','물가에 서서 수평선을 오래 바라보는 중','반짝이는 모래 위를 맨발로 걷는 중'],
+    riddle:'파도 소리가 잦아든 자리, 달빛이 물 위에 긴 길을 내는 곳이에요.',
+    hint:'ㅂ · ㅂ · ㄷ — 세 글자',
+    aliases:['밤바다','바다'],
+    slots:[
+      {pose:'sit-cup', x:62, y:318, s:.98},
+      {pose:'stand-read', x:196, y:368},
+      {pose:'walk', x:66, y:394, s:.95, walk:108},
+      {pose:'sit-tea', x:340, y:338, s:.95}
+    ]
+  },
+  forest: {
+    e:'🌲', label:'숲속 벤치', mood:{ morning:'안개가 나무 사이로 빠져나가는 아침', day:'잎새 사이로 빛이 점점이 떨어지는 오후', sunset:'나뭇결이 붉게 물드는 저녁', night:'반딧불이 하나둘 켜지는 밤' },
+    rest:['벤치에 앉아 책갈피를 꽂아 두는 중','그루터기에서 새소리를 세는 중','이끼 낀 오솔길을 천천히 걷는 중'],
+    riddle:'나뭇잎이 서로 속삭이는 곳, 비어 있는 벤치 하나를 맡아 두었어요.',
+    hint:'ㅅ · ㅅ · ㅂ · ㅊ — 네 글자',
+    aliases:['숲속벤치','숲속','벤치'],
+    slots:[
+      {pose:'sit-read', x:186, y:330, s:.96},
+      {pose:'sit-cup', x:336, y:338, s:.92},
+      {pose:'stand-can', x:262, y:399, s:.92},
+      {pose:'walk', x:74, y:380, s:.95, walk:132}
+    ]
+  },
+  rooftop: {
+    e:'🌌', label:'옥상 정원', mood:{ morning:'도시가 아직 잠에서 덜 깬 아침', day:'바람에 빨래 냄새가 섞이는 오후', sunset:'건물 유리창마다 노을이 옮겨 붙는 저녁', night:'아래쪽 불빛이 별보다 촘촘한 밤' },
+    rest:['난간에 기대어 도시를 내려다보는 중','방석에 앉아 등을 밝히는 전등을 보는 중','화분마다 흙을 손끝으로 고르는 중'],
+    riddle:'도시 불빛이 발아래로 깔리고, 화분에 물을 주던 자리예요.',
+    hint:'ㅇ · ㅅ · ㅈ · ㅇ — 네 글자',
+    aliases:['옥상정원','옥상'],
+    slots:[
+      {pose:'sit-cup', x:76, y:336, s:.94},
+      {pose:'sit-read', x:226, y:350, s:.96},
+      {pose:'stand', x:166, y:338, s:.92},
+      {pose:'stand-can', x:314, y:374, s:.92}
+    ]
+  },
+  camp: {
+    e:'🏕️', label:'별빛 캠핑장', mood:{ morning:'꺼진 불씨에서 연기가 한 줄기 오르는 아침', day:'그늘막 아래에서 물을 데우는 오후', sunset:'산등성이부터 어두워지는 저녁', night:'불티가 별처럼 떠오르는 밤' },
+    rest:['모닥불 옆에서 장작을 하나씩 고르는 중','텐트 문을 열어 두고 별을 세는 중','이슬 맺힌 풀숲 길을 조용히 걷는 중'],
+    riddle:'장작 타는 소리가 톡톡, 불티를 세며 별을 기다리는 곳이에요.',
+    hint:'ㅂ · ㅂ · ㅋ · ㅍ · ㅈ — 다섯 글자',
+    aliases:['별빛캠핑장','별빛캠핑','캠핑장','캠핑'],
+    slots:[
+      {pose:'sit-cup', x:172, y:368, s:.97},
+      {pose:'sit-read', x:240, y:368, s:.96},
+      {pose:'walk', x:70, y:402, s:.94, walk:110},
+      {pose:'stand', x:330, y:398, s:.92}
+    ]
+  },
+  onsen: {
+    e:'♨️', label:'노천 온천', mood:{ morning:'김이 가장 짙게 서리는 아침', day:'물빛이 옥색으로 맑아지는 한낮', sunset:'노을이 물 위에 얇게 얹히는 저녁', night:'김이 달빛을 머금고 피어오르는 밤' },
+    rest:['돌담에 기대어 어깨까지 물에 담근 중','대나무 통을 물 위에 띄워 두는 중','데크 끝에서 발끝만 담그고 있는 중'],
+    riddle:'김이 서린 돌담 안, 발끝만 담그고 앉아 있는 곳이에요.',
+    hint:'ㄴ · ㅊ · ㅇ · ㅊ — 네 글자',
+    aliases:['노천온천','온천'],
+    slots:[
+      {pose:'sit-tea', x:146, y:288, s:.96},
+      {pose:'sit-read', x:250, y:286, s:.95},
+      {pose:'stand', x:48, y:398, s:.92},
+      {pose:'walk', x:300, y:402, s:.93, walk:64}
+    ]
+  },
+  park: {
+    e:'🎡', label:'놀이공원', mood:{ morning:'전구가 하나둘 켜지는 아침', day:'풍선이 줄을 힘껏 당기는 오후', sunset:'회전목마 전구가 먼저 켜지는 저녁', night:'관람차가 천천히 별을 닮는 밤' },
+    rest:['관람차가 한 칸씩 지나가기를 기다리는 중','솜사탕 수레 옆에서 불을 끄고 서 있는 중','깃발 줄 아래를 천천히 걷는 중'],
+    riddle:'관람차가 한 칸씩 지나가고, 풍선이 줄을 놓칠 뻔한 곳이에요.',
+    hint:'ㄴ · ㅇ · ㄱ · ㅇ — 네 글자',
+    aliases:['놀이공원','공원'],
+    slots:[
+      {pose:'sit-cup', x:94, y:344, s:.94},
+      {pose:'sit-read', x:210, y:334, s:.92},
+      {pose:'walk', x:150, y:404, s:.94, walk:70},
+      {pose:'stand-can', x:252, y:400, s:.92}
+    ]
+  },
+  shops: {
+    e:'🛍️', label:'작은 상점가', mood:{ morning:'셔터가 하나둘 올라가는 아침', day:'골목이 가장 분주한 오후', sunset:'유리창마다 노을이 앉는 저녁', night:'가로등 아래 진열장만 환한 밤' },
+    rest:['빵 굽는 냄새가 새어 나오는 창 앞에 서 있는 중','가면 가게 유리에 비친 얼굴을 들여다보는 중','벤치에 앉아 꽃 바구니를 정리하는 중'],
+    riddle:'빵 냄새와 꽃 냄새가 섞인 골목, 가면 가게 앞이에요.',
+    hint:'ㅈ · ㅇ · ㅅ · ㅈ · ㄱ — 다섯 글자',
+    aliases:['작은상점가','상점가','상점'],
+    slots:[
+      {pose:'stand', x:52, y:348, s:.92},
+      {pose:'sit-cup', x:232, y:344, s:.93},
+      {pose:'walk', x:250, y:404, s:.94, walk:80},
+      {pose:'stand-can', x:330, y:346, s:.92}
+    ]
+  },
+  train: {
+    e:'🚂', label:'기차역 플랫폼', mood:{ morning:'첫차 시간표가 바뀌는 아침', day:'햇빛이 지붕 그늘을 가르는 오후', sunset:'창문마다 노을이 지나가는 저녁', night:'막차가 떠난 뒤의 조용한 밤' },
+    rest:['벤치에 앉아 시계탑 바늘을 보는 중','안내판 앞에서 다음 열차를 기다리는 중','빈 플랫폼 끝을 천천히 걷는 중'],
+    riddle:'시계탑 아래, 막차가 떠난 뒤의 빈 플랫폼이에요.',
+    hint:'ㄱ · ㅊ · ㅇ · ㅍ · ㄹ · ㅍ — 여섯 글자',
+    aliases:['기차역플랫폼','기차역','플랫폼'],
+    slots:[
+      {pose:'sit-cup', x:100, y:356, s:.93},
+      {pose:'sit-read', x:286, y:356, s:.93},
+      {pose:'walk', x:170, y:404, s:.94, walk:80},
+      {pose:'stand', x:214, y:348, s:.9}
+    ]
+  },
+  space: {
+    e:'🛸', label:'우주 라운지', mood:{ morning:'창밖 별이 아직 꺼지지 않은 때', day:'바깥이 늘 밤인 곳의 조용한 오후', sunset:'궤도를 도는 빛이 벽을 스치는 저녁', night:'은하수가 가장 가까워 보이는 밤' },
+    rest:['창밖 은하수를 오래 바라보는 중','소파에 기대어 행성 모형을 굴리는 중','둥근 탁자에 컵 두 개를 나란히 놓는 중'],
+    riddle:'창밖으로 은하수가 흐르고, 발밑에 작은 행성이 떠 있는 곳이에요.',
+    hint:'ㅇ · ㅈ · ㄹ · ㅇ · ㅈ — 다섯 글자',
+    aliases:['우주라운지','라운지','우주'],
+    slots:[
+      {pose:'sit-cup', x:140, y:314, s:.93},
+      {pose:'sit-read', x:256, y:314, s:.93},
+      {pose:'stand', x:64, y:370, s:.9},
+      {pose:'stand-can', x:340, y:378, s:.9}
+    ]
+  }
+};
+const SCENE_ORDER = ['cafe','sea','forest','rooftop','camp','onsen','park','shops','train','space'];
+
+/* ─────────────── 상태 ─────────────── */
+const state = { place:'cafe', time:'day', weather:'clear', mask:'fox', promise:30, manualTime:false };
+const game = { mode:'idle', place:null, slot:null, startedAt:0, endsAt:0, searched:{} };
+const record = { found:0, leaf:0, star:0 };
+
+const appEl = document.getElementById('app');
+const $ = function(id){ return document.getElementById(id); };
+
+function loadRecord(){
+  try {
+    var raw = localStorage.getItem('humode-record-v2');
+    if (raw){ var o = JSON.parse(raw); record.found = o.found|0; record.leaf = o.leaf|0; record.star = o.star|0; }
+  } catch(e){}
+}
+function saveRecord(){
+  try { localStorage.setItem('humode-record-v2', JSON.stringify(record)); } catch(e){}
+}
+
+/* ─────────────── 캐릭터 배치 ─────────────── */
+function masksFor(placeId){
+  var pi = SCENE_ORDER.indexOf(placeId);
+  var out = [], used = {}, i, guard;
+  for (i = 0; i < 4; i++){
+    var id = MASK_IDS[(pi * 5 + i * 3 + 2) % MASK_IDS.length];
+    guard = 0;
+    while ((used[id] || id === state.mask) && guard++ < 24){
+      id = MASK_IDS[(MASK_IDS.indexOf(id) + 1) % MASK_IDS.length];
+    }
+    used[id] = true;
+    out.push(id);
+  }
+  if ((game.mode === 'hidden' || game.mode === 'found') && game.place === placeId){
+    out[game.slot] = state.mask;
+  }
+  return out;
+}
+function actorHtml(placeId, idx, mask){
+  var s = SCENES[placeId].slots[idx];
+  var fn = POSES[s.pose];
+  if (!fn) return '';
+  var inner = fn(mask);
+  var tr = 'translate(' + s.x + ',' + s.y + ')' + (s.s ? ' scale(' + s.s + ')' : '');
+  var body;
+  if (s.pose === 'walk'){
+    var face = s.x + 'px ' + s.y + 'px';
+    body = '<g class="sol-mover" style="--walk:' + (s.walk || 110) + 'px"><g class="sol-face" style="transform-origin:' + face + '"><g transform="' + tr + '">' + inner + '</g></g></g>';
+  } else {
+    body = '<g transform="' + tr + '">' + inner + '</g>';
+  }
+  var sitting = s.pose.indexOf('sit') === 0;
+  var top = s.y - (sitting ? 70 : 82);
+  var h = sitting ? 76 : 86;
+  var hit = '<rect class="hit" x="' + (s.x - 24) + '" y="' + top + '" width="48" height="' + h + '"/>';
+  var content = (s.clip ? '<g clip-path="url(#' + s.clip + ')">' : '<g>') + hit + body + '</g>';
+  return '<g class="actor" data-mask="' + mask + '" data-place="' + placeId + '" data-slot="' + idx + '">' + content + '</g>';
+}
+function renderCast(){
+  document.querySelectorAll('[data-cast]').forEach(function(g){
+    var pid = g.getAttribute('data-cast');
+    var ms = masksFor(pid);
+    var html = '';
+    for (var i = 0; i < 4; i++) html += actorHtml(pid, i, ms[i]);
+    g.innerHTML = html;
+    if (game.mode === 'found' && game.place === pid){
+      var t = g.querySelector('.actor[data-slot="' + game.slot + '"]');
+      if (t) t.classList.add('found');
+    }
+  });
+}
+
+/* ─────────────── 팔레트 ─────────────── */
+const PALETTE = {
+  morning: {
+    '--sky1':'#9cc8e8','--sky2':'#d8eae0','--sky3':'#fff0cb',
+    '--sun':'#fff1b8','--sun-glow':'#ffe29b','--sun-op':'1','--moon-op':'0','--stars-op':'0',
+    '--cloud':'#ffffff','--cloud-op':'.88','--bird-op':'.85',
+    '--hill-far':'#bdd6b8','--hill-mid':'#a9c9a4','--grass':'#9cc492','--grass-dark':'#84b17e','--path':'#f2e2c2','--path-dark':'#e2cda7',
+    '--wall':'#f9ecd9','--wall-shade':'#ead5bb','--roof':'#d88570','--roof-dark':'#be6c59','--frame':'#7b5638','--win':'#ffe9b4','--win-hi':'#fff8e0','--door':'#7baca3','--door-dark':'#61928a','--awn-a':'#ea9279','--awn-b':'#fff4e0',
+    '--leaf1':'#82b17f','--leaf2':'#a0c893','--leaf3':'#c4dfac','--trunk':'#8f6c52','--trunk-dark':'#765741',
+    '--metal':'#606e75','--wood':'#bd8960','--wood-dark':'#976740',
+    '--wall2':'#f7e8d5','--roof2':'#88a598','--roof2-dark':'#718e83','--nook':'#ffe8b2','--nook-hi':'#fff5d7',
+    '--bulb':'#fff0b8','--glow-op':'0','--pool-op':'0','--spill-op':'0','--string-op':'.12','--smoke-op':'.65',
+    '--sea1':'#7fb2cf','--sea2':'#a9d2e0','--sea3':'#d6ebef','--sand':'#f4e5c6','--sand-dark':'#e1cca3','--refl':'#fff2cc',
+    '--city':'#b6c5d8','--city-dark':'#9aacc4','--citywin-op':'.12',
+    '--floor':'#e8c5a2','--floor-dark':'#d4a982','--parapet':'#f5e6d0','--parapet-dark':'#dec9ac',
+    '--space':'#232850','--space2':'#2e3665'
+  },
+  day: {
+    '--sky1':'#8fc6e6','--sky2':'#cfe8ee','--sky3':'#fceccb',
+    '--sun':'#fff5c9','--sun-glow':'#ffe9a8','--sun-op':'1','--moon-op':'0','--stars-op':'0',
+    '--cloud':'#ffffff','--cloud-op':'.9','--bird-op':'.85',
+    '--hill-far':'#bcd6b2','--hill-mid':'#a8c9a1','--grass':'#96c18c','--grass-dark':'#7fad78','--path':'#f0dfbc','--path-dark':'#e0c9a1',
+    '--wall':'#f7e9d5','--wall-shade':'#e7d1b6','--roof':'#d4816c','--roof-dark':'#bb6855','--frame':'#7b5638','--win':'#ffe8b0','--win-hi':'#fff7dc','--door':'#79aaa1','--door-dark':'#5f9087','--awn-a':'#e98f76','--awn-b':'#fff3de',
+    '--leaf1':'#7fae7c','--leaf2':'#9dc590','--leaf3':'#c1dda9','--trunk':'#8e6b51','--trunk-dark':'#755640',
+    '--metal':'#5f6d74','--wood':'#bc885f','--wood-dark':'#96663f',
+    '--wall2':'#f6e7d3','--roof2':'#86a396','--roof2-dark':'#6f8c81','--nook':'#ffe7b0','--nook-hi':'#fff4d4',
+    '--bulb':'#fff0b8','--glow-op':'0','--pool-op':'0','--spill-op':'0','--string-op':'.15','--smoke-op':'.5',
+    '--sea1':'#4f9dc4','--sea2':'#7fc0d9','--sea3':'#bfe4ee','--sand':'#f2e2c2','--sand-dark':'#dfc9a2','--refl':'#fff6d8',
+    '--city':'#b9c6d8','--city-dark':'#9aabc4','--citywin-op':'.15',
+    '--floor':'#e6c19d','--floor-dark':'#d2a67f','--parapet':'#f3e3cc','--parapet-dark':'#dcc6a8',
+    '--space':'#20264f','--space2':'#2c3463'
+  },
+  sunset: {
+    '--sky1':'#7d8cc4','--sky2':'#e2a08f','--sky3':'#ffd59a',
+    '--sun':'#ffb26b','--sun-glow':'#ff8d58','--sun-op':'1','--moon-op':'0','--stars-op':'0',
+    '--cloud':'#ffd5bd','--cloud-op':'.85','--bird-op':'.8',
+    '--hill-far':'#b58e9e','--hill-mid':'#9f7f93','--grass':'#90a97d','--grass-dark':'#7c9570','--path':'#f5d3a4','--path-dark':'#e3b98b',
+    '--wall':'#f8dfc7','--wall-shade':'#e4c4a8','--roof':'#c96f5c','--roof-dark':'#ab5a4a','--frame':'#744f3a','--win':'#ffe2a4','--win-hi':'#fff3d0','--door':'#6f938f','--door-dark':'#577b77','--awn-a':'#e5856e','--awn-b':'#ffebd4',
+    '--leaf1':'#7f9c72','--leaf2':'#9ab687','--leaf3':'#c6d49e','--trunk':'#7f5b48','--trunk-dark':'#674939',
+    '--metal':'#5e6570','--wood':'#b57c58','--wood-dark':'#8d5d3e',
+    '--wall2':'#f3dcc5','--roof2':'#7e9285','--roof2-dark':'#677b70','--nook':'#ffd99b','--nook-hi':'#ffeed2',
+    '--bulb':'#ffd98f','--glow-op':'.75','--pool-op':'.55','--spill-op':'.55','--string-op':'.8','--smoke-op':'.5',
+    '--sea1':'#5b6fa6','--sea2':'#c98a8b','--sea3':'#ffc48f','--sand':'#eccfa6','--sand-dark':'#d3ae86','--refl':'#ffb878',
+    '--city':'#8f7f9f','--city-dark':'#74678a','--citywin-op':'.55',
+    '--floor':'#dfa98a','--floor-dark':'#c68c70','--parapet':'#efd0b5','--parapet-dark':'#d3ae93',
+    '--space':'#2b2450','--space2':'#3a2d62'
+  },
+  night: {
+    '--sky1':'#172444','--sky2':'#243758','--sky3':'#3b4f7e',
+    '--sun':'#ffb26b','--sun-glow':'#ff8d58','--sun-op':'0','--moon-op':'1','--stars-op':'1',
+    '--cloud':'#5d6c99','--cloud-op':'.5','--bird-op':'0',
+    '--hill-far':'#2d4066','--hill-mid':'#283a5c','--grass':'#2f4969','--grass-dark':'#263d5b','--path':'#66779e','--path-dark':'#57688f',
+    '--wall':'#575e86','--wall-shade':'#454b70','--roof':'#4f4668','--roof-dark':'#3d3654','--frame':'#3a3650','--win':'#ffd88a','--win-hi':'#ffefc0','--door':'#3b596d','--door-dark':'#2e4758','--awn-a':'#8f5a78','--awn-b':'#b6a4b5',
+    '--leaf1':'#2b4a60','--leaf2':'#365a6d','--leaf3':'#486e7d','--trunk':'#4c4058','--trunk-dark':'#3b3247',
+    '--metal':'#3e4a63','--wood':'#5c5175','--wood-dark':'#473e5c',
+    '--wall2':'#4f567c','--roof2':'#3c4c6a','--roof2-dark':'#2f3d57','--nook':'#26375c','--nook-hi':'#31456f',
+    '--bulb':'#fff0b8','--glow-op':'1','--pool-op':'1','--spill-op':'1','--string-op':'1','--smoke-op':'.35',
+    '--sea1':'#1e2f57','--sea2':'#2b4372','--sea3':'#4d6b9c','--sand':'#66779e','--sand-dark':'#56678e','--refl':'#ffe9a8',
+    '--city':'#2c3c60','--city-dark':'#22304f','--citywin-op':'.95',
+    '--floor':'#585078','--floor-dark':'#463f63','--parapet':'#4d5479','--parapet-dark':'#3c4264',
+    '--space':'#121736','--space2':'#1b2148'
+  }
+};
+const RAIN_D = {
+  '--sky1':'#7c93ab','--sky2':'#9fb5c7','--sky3':'#c8d3d9','--sun-op':'0','--moon-op':'0','--cloud':'#e2e9ef','--cloud-op':'.97','--bird-op':'0',
+  '--hill-far':'#a8bdba','--hill-mid':'#9ab1ad','--grass':'#8cab9d','--grass-dark':'#7a9a8d','--path':'#ccc9ba','--path-dark':'#b9b6a6',
+  '--wall':'#eef0ee','--wall-shade':'#d8d8d2','--roof':'#a98175','--roof-dark':'#93706a','--win':'#ffe6ae','--win-hi':'#fff4d6','--door':'#6f9894','--door-dark':'#5a807d','--awn-a':'#c68c80','--awn-b':'#ece7da',
+  '--leaf1':'#7aa48c','--leaf2':'#95b9a1','--leaf3':'#b8d1bd','--trunk':'#7c6758','--trunk-dark':'#665346',
+  '--wood':'#a58a74','--wood-dark':'#86705e',
+  '--wall2':'#eef0ee','--roof2':'#7d948d','--roof2-dark':'#697f79','--nook':'#ffe6b4','--nook-hi':'#fff3d8',
+  '--glow-op':'.55','--pool-op':'.35','--spill-op':'.45','--string-op':'.55','--smoke-op':'.2',
+  '--sea1':'#5d7591','--sea2':'#7f97ae','--sea3':'#b3c4d2','--sand':'#c9c2b2','--sand-dark':'#b5ae9e','--refl':'#e9eef2',
+  '--city':'#a9b4c2','--city-dark':'#909daf','--citywin-op':'.35',
+  '--floor':'#c8b5a2','--floor-dark':'#b09a86','--parapet':'#e3dbd0','--parapet-dark':'#c8bfb2'
+};
+const RAIN_N = {
+  '--sky1':'#121a31','--sky2':'#1c2844','--sky3':'#2c3c5e','--sun-op':'0','--moon-op':'0','--stars-op':'.2','--cloud':'#43536f','--cloud-op':'.9','--bird-op':'0',
+  '--hill-far':'#26375a','--hill-mid':'#223252','--grass':'#294160','--grass-dark':'#223852','--path':'#58678a','--path-dark':'#4a587a',
+  '--wall':'#4a5278','--wall-shade':'#3c4366','--roof':'#403c5e','--roof-dark':'#332f4c','--win':'#ffd88a','--win-hi':'#ffedbc','--door':'#334f63','--door-dark':'#294054','--awn-a':'#7a5270','--awn-b':'#9e90a8',
+  '--leaf1':'#264458','--leaf2':'#2f5166','--leaf3':'#3d6174','--trunk':'#443a52','--trunk-dark':'#353048',
+  '--wood':'#4f4869','--wood-dark':'#3f3958',
+  '--wall2':'#464d73','--roof2':'#354564','--roof2-dark':'#2a3752','--nook':'#223358','--nook-hi':'#2c3f66',
+  '--glow-op':'1','--pool-op':'.55','--spill-op':'.9','--string-op':'.9',
+  '--sea1':'#162140','--sea2':'#20325a','--sea3':'#3a527e','--sand':'#4d5c82','--sand-dark':'#404e72','--refl':'#cfd9ec',
+  '--city':'#243358','--city-dark':'#1c2846','--citywin-op':'1',
+  '--floor':'#474169','--floor-dark':'#39345a','--parapet':'#40486e','--parapet-dark':'#343b5e'
+};
+const SNOW_D = {
+  '--sky1':'#b2cae1','--sky2':'#d8e5ef','--sky3':'#f3f3f6','--sun':'#fff6dc','--sun-glow':'#ffffff','--sun-op':'.5','--cloud':'#ffffff','--cloud-op':'.85','--bird-op':'0',
+  '--hill-far':'#d6e2e7','--hill-mid':'#c6d6e0','--grass':'#cddedd','--grass-dark':'#b7cdcd','--path':'#eef2f6','--path-dark':'#dde5ec',
+  '--wall':'#f8eee4','--wall-shade':'#e6d5c4','--roof':'#cf8f83','--roof-dark':'#b67a6f','--win':'#ffe8b2','--win-hi':'#fff7dd','--door':'#7ea6a2','--door-dark':'#648c88','--awn-a':'#e2988c','--awn-b':'#fdf4e8',
+  '--leaf1':'#79a48f','--leaf2':'#98bfa9','--leaf3':'#c9dfd1','--trunk':'#7a6558','--trunk-dark':'#635146',
+  '--metal':'#5f6b74','--wood':'#a48d79','--wood-dark':'#84705f',
+  '--wall2':'#f6ece3','--roof2':'#8aa19c','--roof2-dark':'#738a85','--nook':'#ffe8b4','--nook-hi':'#fff5d9',
+  '--glow-op':'.4','--pool-op':'.25','--spill-op':'.4','--string-op':'.4','--smoke-op':'.55',
+  '--sea1':'#8aa6bf','--sea2':'#b3c9da','--sea3':'#e3edf3','--sand':'#eef1f4','--sand-dark':'#d8e0e8','--refl':'#ffffff',
+  '--city':'#c4cfdc','--city-dark':'#aab8ca','--citywin-op':'.3',
+  '--floor':'#ece4e0','--floor-dark':'#d6cbc6','--parapet':'#f5efe9','--parapet-dark':'#ded4cc'
+};
+const SNOW_N = {
+  '--sky1':'#101a34','--sky2':'#1c2c4e','--sky3':'#2e426b','--sun-op':'0','--moon-op':'1','--stars-op':'.7','--cloud':'#54648c','--cloud-op':'.55','--bird-op':'0',
+  '--hill-far':'#2c3f65','--hill-mid':'#263757','--grass':'#354f75','--grass-dark':'#2c4465','--path':'#7f8fb4','--path-dark':'#6e7fa3',
+  '--wall':'#5a6189','--wall-shade':'#484e73','--roof':'#514a6e','--roof-dark':'#3f3859','--frame':'#3b3755','--win':'#ffd88a','--win-hi':'#ffefc0','--door':'#3d5b70','--door-dark':'#30495b','--awn-a':'#8e6384','--awn-b':'#b4a8bd',
+  '--leaf1':'#33536a','--leaf2':'#3f6379','--leaf3':'#557b8c','--trunk':'#4f445c','--trunk-dark':'#3d344b',
+  '--metal':'#414d67','--wood':'#5f557a','--wood-dark':'#4a4160',
+  '--wall2':'#535a80','--roof2':'#3f506f','--roof2-dark':'#32405b','--nook':'#26385f','--nook-hi':'#31466f',
+  '--glow-op':'1','--pool-op':'.7','--spill-op':'1','--string-op':'1',
+  '--sea1':'#1a2a52','--sea2':'#263a66','--sea3':'#44608f','--sand':'#7484aa','--sand-dark':'#64749a','--refl':'#ffe9a8',
+  '--city':'#2f4064','--city-dark':'#253355','--citywin-op':'1',
+  '--floor':'#5d5780','--floor-dark':'#4a4468','--parapet':'#50587e','--parapet-dark':'#3f4568'
+};
+
+function applyPalette(){
+  var vars = Object.assign({}, PALETTE[state.time]);
+  if (state.weather === 'rain') Object.assign(vars, state.time === 'night' ? RAIN_N : RAIN_D);
+  if (state.weather === 'snow') Object.assign(vars, state.time === 'night' ? SNOW_N : SNOW_D);
+  for (var k in vars) appEl.style.setProperty(k, vars[k]);
+}
+
+/* ─────────────── 시계 · 노트 ─────────────── */
+const TIME_LABEL = { morning:{e:'🌅',n:'아침'}, day:{e:'🌞',n:'낮'}, sunset:{e:'🌇',n:'노을'}, night:{e:'🌙',n:'밤'} };
+const WEATHER_LABEL = { clear:{e:'☀️',n:'맑음'}, rain:{e:'🌧️',n:'비'}, snow:{e:'❄️',n:'눈'} };
+
+function timeFromClock(){
+  var h = new Date().getHours();
+  if (h >= 5 && h < 10) return 'morning';
+  if (h >= 10 && h < 17) return 'day';
+  if (h >= 17 && h < 20) return 'sunset';
+  return 'night';
+}
+function pad2(n){ return (n < 10 ? '0' : '') + n; }
+function clockText(d){ d = d || new Date(); return pad2(d.getHours()) + ':' + pad2(d.getMinutes()); }
+
+function renderNotes(){
+  var p = SCENES[state.place];
+  $('moodLine').textContent = p.mood[state.time];
+  $('noteList').innerHTML = p.rest.map(function(t){
+    return '<li><b>·</b><span>' + t + '</span></li>';
+  }).join('');
+}
+
+/* ─────────────── UI ─────────────── */
+function renderTabs(){
+  document.querySelectorAll('#placeTabs .tab').forEach(function(b){
+    var p = b.dataset.place;
+    b.setAttribute('aria-selected', p === state.place ? 'true' : 'false');
+    if (game.mode === 'hidden' && game.searched[p]) b.classList.add('searched');
+    else b.classList.remove('searched');
+  });
+}
+function renderMasks(){
+  document.querySelectorAll('#maskChips .mask-chip').forEach(function(b){
+    b.setAttribute('aria-pressed', b.dataset.mask === state.mask ? 'true' : 'false');
+  });
+  document.querySelectorAll('#promiseChips .chip').forEach(function(b){
+    b.setAttribute('aria-pressed', Number(b.dataset.min) === state.promise ? 'true' : 'false');
+  });
+  var m = MASKS[state.mask] || MASKS.fox;
+  $('visitorLine').innerHTML = '지금 <b>' + m.n + ' 가면</b>을 쓰고 있어요';
+}
+function renderRecord(){
+  $('recordText').innerHTML = '찾은 기록 <b>' + record.found + '회</b> · 🍃 <b>' + record.leaf + '</b> · ✨ <b>' + record.star + '</b>';
+}
+function renderMode(){
+  appEl.dataset.mode = game.mode;
+  var g = $('gameCard');
+  g.dataset.mode = game.mode;
+  var btn = $('startBtn');
+  if (game.mode === 'hidden') btn.textContent = '📜 쪽지 다시 보기';
+  else if (game.mode === 'found') btn.textContent = '🙈 한 번 더 숨기';
+  else btn.textContent = '🔍 숨바꼭질 시작';
+  $('hintCard').hidden = (game.mode === 'idle');
+  renderTimer();
+}
+function renderTimer(){
+  var pill = $('timerPill');
+  if (game.mode === 'idle'){ pill.hidden = true; return; }
+  pill.hidden = false;
+  var left = game.endsAt - Date.now();
+  var when = clockText(new Date(game.endsAt));
+  if (game.mode === 'found'){
+    pill.classList.remove('over');
+    pill.innerHTML = '🕒 ' + when + ' 복귀 약속<br>찾았어요 ✓';
+    $('hintReturn').textContent = '🕒 ' + when + ' 복귀 약속 · 약속 지킴';
+    return;
+  }
+  if (left > 0){
+    var m = Math.floor(left / 60000), s = Math.floor((left % 60000) / 1000);
+    var txt = m >= 10 ? (m + '분 남음') : (m + '분 ' + pad2(s) + '초 남음');
+    pill.classList.remove('over');
+    pill.innerHTML = '🕒 ' + when + ' 복귀<br>' + txt;
+    $('hintReturn').textContent = '🕒 ' + when + ' 복귀 예정 · ' + txt;
+  } else {
+    pill.classList.add('over');
+    pill.innerHTML = '🕒 ' + when + ' 복귀<br>시간이 지났어요';
+    $('hintReturn').textContent = '🕒 ' + when + ' 복귀 예정 · 시간이 지났어요';
+  }
+}
+function renderUI(){
+  var t = TIME_LABEL[state.time], w = WEATHER_LABEL[state.weather];
+  var wEmoji = (state.weather === 'clear' && state.time === 'night') ? '✨' : w.e;
+  $('clockText').textContent = clockText();
+  $('badgeState').textContent = t.e + ' ' + t.n + ' · ' + wEmoji + ' ' + w.n;
+  document.querySelectorAll('#timeChips .chip').forEach(function(b){ b.setAttribute('aria-pressed', b.dataset.time === state.time ? 'true' : 'false'); });
+  document.querySelectorAll('#weatherChips .chip').forEach(function(b){ b.setAttribute('aria-pressed', b.dataset.weather === state.weather ? 'true' : 'false'); });
+  renderTabs();
+  renderMasks();
+  renderRecord();
+  renderMode();
+  renderNotes();
+}
+function setState(patch, opts){
+  opts = opts || {};
+  if (patch.time !== undefined) state.manualTime = true;
+  Object.assign(state, patch);
+  appEl.dataset.place = state.place;
+  appEl.dataset.time = state.time;
+  appEl.dataset.weather = state.weather;
+  applyPalette();
+  renderUI();
+  if (opts.saveMask){ try { localStorage.setItem('humode-mask', state.mask); } catch(e){} }
+  if (typeof updateAudioState === 'function') updateAudioState();
+}
+
+/* ─────────────── 숨바꼭질 ─────────────── */
+function toast(msg){
+  var el = $('toast');
+  el.textContent = msg;
+  el.classList.add('show');
+  clearTimeout(toast._t);
+  toast._t = setTimeout(function(){ el.classList.remove('show'); }, 2400);
+}
+function startRound(){
+  var pool = SCENE_ORDER.filter(function(p){ return p !== game.place; });
+  var place = pool[Math.floor(Math.random() * pool.length)];
+  var slot = Math.floor(Math.random() * 4);
+  game.mode = 'hidden';
+  game.place = place;
+  game.slot = slot;
+  game.startedAt = Date.now();
+  game.endsAt = game.startedAt + state.promise * 60000;
+  game.searched = {};
+  game.searched[state.place] = true;
+  renderCast();
+  renderHint();
+  $('hintAsk').hidden = false;
+  $('hintDone').hidden = true;
+  renderUI();
+  $('codeInput').value = '';
+  $('codeMsg').textContent = '수수께끼를 풀어 암호를 넣거나, 화면 속 가면을 직접 눌러도 찾을 수 있어요.';
+  $('codeMsg').classList.remove('warn');
+  $('hintCard').classList.remove('pop');
+  void $('hintCard').offsetWidth;
+  $('hintCard').classList.add('pop');
+  toast('내 AI가 어딘가로 숨어들었어요. 먼저 쪽지를 읽어 보세요.');
+}
+function renderHint(){
+  var p = SCENES[game.place];
+  $('hintRiddle').textContent = '“' + p.riddle + '”';
+  $('hintLetter').innerHTML = '<span>암호 힌트 · ' + p.hint + '</span>';
+}
+function openCelebrate(){
+  var p = SCENES[game.place];
+  $('celPlace').textContent = p.label + '에서 조용히 쉬고 있었어요!';
+  $('celebrate').hidden = false;
+  setTimeout(function(){ $('celClose').focus(); }, 60);
+}
+function closeCelebrate(){ $('celebrate').hidden = true; }
+
+function foundBy(how){
+  if (game.mode !== 'hidden') return;
+  var p = SCENES[game.place];
+  game.mode = 'found';
+  record.found++; record.leaf++; record.star++;
+  saveRecord();
+  renderCast();
+  renderUI();
+  $('hintCard').hidden = false;
+  $('hintDone').hidden = false;
+  $('hintAsk').hidden = true;
+  $('hintFoundPlace').textContent = (how === 'code' ? '🎉 암호 일치! ' : '🎉 찾았다! ') + p.label + '에서 내 AI를 찾았어요.';
+  $('codeMsg').textContent = '다음엔 다른 곳에 숨을 거예요.';
+  $('codeMsg').classList.remove('warn');
+  sparkleBurst();
+  openCelebrate();
+  if (soundOn) chime(880);
+  if (soundOn) setTimeout(function(){ chime(1174); }, 160);
+  if (how === 'tap') toast('가면을 직접 찾아냈어요!');
+}
+
+function normalize(s){
+  return String(s || '').toLowerCase().replace(/[\s,.!?~'"“”‘’·\-_]/g, '');
+}
+function checkCode(){
+  if (game.mode !== 'hidden'){
+    if (game.mode === 'found') toast('이미 찾았어요. 한 번 더 숨겨 볼까요?');
+    else toast('먼저 숨바꼭질을 시작해 주세요.');
+    return;
+  }
+  var p = SCENES[game.place];
+  var v = normalize($('codeInput').value);
+  if (!v){
+    $('codeMsg').textContent = '찾은 곳 이름을 적어 주세요.';
+    $('codeMsg').classList.add('warn');
+    return;
+  }
+  var idx = SCENE_ORDER.indexOf(game.place) + 1;
+  var ok = v === String(idx);
+  if (!ok){
+    for (var i = 0; i < p.aliases.length; i++){
+      var a = normalize(p.aliases[i]);
+      if (v === a || (v.length >= 2 && a.indexOf(v) >= 0) || (v.length >= 2 && v.indexOf(a) >= 0)){ ok = true; break; }
+    }
+  }
+  if (ok) foundBy('code');
+  else {
+    $('codeMsg').textContent = '그곳은 아니에요. 쪽지를 다시 읽고 10곳을 하나씩 둘러볼까요?';
+    $('codeMsg').classList.add('warn');
+    if (soundOn) chime(392);
+  }
+}
+
+function onSceneClick(e){
+  var el = e.target.closest ? e.target.closest('.actor') : null;
+  if (!el) return;
+  var mask = el.getAttribute('data-mask');
+  if (game.mode === 'idle'){
+    toast('지금은 가면들만 조용히 쉬고 있어요. 숨바꼭질을 시작해 볼까요?');
+    return;
+  }
+  if (game.mode === 'found'){ toast('이미 찾았어요.'); return; }
+  if (mask === state.mask) foundBy('tap');
+  else toast('여긴 다른 가면이 쉬고 있어요 — ' + MASKS[mask].e + ' ' + MASKS[mask].n + ' 가면이에요.');
+}
+
+/* ─────────────── 소리 ─────────────── */
+let audioCtx = null, master = null, nodes = {}, soundOn = false, chimeTimer = null;
+function buildAudio(){
+  const AC = window.AudioContext || window.webkitAudioContext;
+  if (!AC) return false;
+  const ctx = new AC();
+  master = ctx.createGain();
+  master.gain.value = 0;
+  master.connect(ctx.destination);
+  function noiseBuf(kind){
+    const len = Math.floor(ctx.sampleRate * 3);
+    const b = ctx.createBuffer(1, len, ctx.sampleRate);
+    const d = b.getChannelData(0);
+    let last = 0;
+    for (let i = 0; i < len; i++){
+      const w = Math.random() * 2 - 1;
+      if (kind === 'brown'){ last = (last + 0.02 * w) / 1.02; d[i] = last * 3.2; }
+      else d[i] = w;
+    }
+    return b;
+  }
+  const brown = noiseBuf('brown'), white = noiseBuf('white');
+  function src(buf){ const s = ctx.createBufferSource(); s.buffer = buf; s.loop = true; s.start(); return s; }
+  function chain(buffer, type, freq, gain){
+    const s = src(buffer);
+    const f = ctx.createBiquadFilter(); f.type = type; f.frequency.value = freq;
+    const g = ctx.createGain(); g.gain.value = gain;
+    s.connect(f); f.connect(g); g.connect(master);
+    return g;
+  }
+  const breeze = chain(brown, 'lowpass', 420, 0);
+  const rainHi = chain(white, 'lowpass', 1900, 0);
+  const rainLo = chain(brown, 'lowpass', 520, 0);
+  const snow = chain(brown, 'lowpass', 240, 0);
+  const lfo = ctx.createOscillator(); lfo.frequency.value = 0.09;
+  const lfoG = ctx.createGain(); lfoG.gain.value = 0.015; lfo.connect(lfoG); lfoG.connect(breeze.gain); lfo.start();
+  const lfo2 = ctx.createOscillator(); lfo2.frequency.value = 0.06;
+  const lfo2G = ctx.createGain(); lfo2G.gain.value = 0.012; lfo2.connect(lfo2G); lfo2G.connect(snow.gain); lfo2.start();
+  nodes = {
+    breeze: { g: breeze, v: 0.05 },
+    rainHi: { g: rainHi, v: 0.07 },
+    rainLo: { g: rainLo, v: 0.065 },
+    snow:   { g: snow,   v: 0.05 }
+  };
+  audioCtx = ctx;
+  const scale = [523.25, 587.33, 659.25, 783.99, 880, 1046.5];
+  chimeTimer = setInterval(function(){
+    if (!soundOn || !audioCtx || state.weather !== 'clear') return;
+    if (Math.random() < 0.55) chime(scale[Math.floor(Math.random() * scale.length)]);
+  }, 5200);
+  return true;
+}
+function chime(freq){
+  if (!audioCtx) return;
+  const t = audioCtx.currentTime;
+  const o = audioCtx.createOscillator(); o.type = 'sine'; o.frequency.value = freq;
+  const g = audioCtx.createGain();
+  g.gain.setValueAtTime(0.0001, t);
+  g.gain.exponentialRampToValueAtTime(0.04, t + 0.05);
+  g.gain.exponentialRampToValueAtTime(0.0001, t + 2.8);
+  o.connect(g); g.connect(master);
+  o.start(t); o.stop(t + 3);
+}
+function updateAudioState(){
+  if (!audioCtx) return;
+  const t = audioCtx.currentTime;
+  const w = state.weather;
+  nodes.breeze.g.gain.setTargetAtTime(w === 'clear' ? nodes.breeze.v : 0, t, 0.5);
+  nodes.rainHi.g.gain.setTargetAtTime(w === 'rain' ? nodes.rainHi.v : 0, t, 0.5);
+  nodes.rainLo.g.gain.setTargetAtTime(w === 'rain' ? nodes.rainLo.v : 0, t, 0.5);
+  nodes.snow.g.gain.setTargetAtTime(w === 'snow' ? nodes.snow.v : 0, t, 0.5);
+}
+function toggleSound(){
+  if (!audioCtx){ if (!buildAudio()) return; }
+  if (audioCtx.state === 'suspended') audioCtx.resume();
+  soundOn = !soundOn;
+  master.gain.setTargetAtTime(soundOn ? 1 : 0, audioCtx.currentTime, 0.45);
+  updateAudioState();
+  const btn = $('soundBtn');
+  btn.setAttribute('aria-pressed', soundOn ? 'true' : 'false');
+  btn.textContent = soundOn ? '🔊 소리 끄기' : '🔈 소리 켜기';
+}
+
+/* ─────────────── 캔버스 FX (비·눈·반딧불·반짝임) ─────────────── */
+const fx = (function(){
+  const cv = $('fx');
+  const cx = cv.getContext('2d');
+  let W = 0, H = 0, DPR = 1, rain = [], snow = [], flies = [], splashes = [], sparks = [], last = 0;
+  function newDrop(init){
+    return { x: Math.random() * (W + 90) - 40, y: init ? Math.random() * H : -20 - Math.random() * 40, l: 9 + Math.random() * 11, v: 520 + Math.random() * 260, land: H * (0.8 + Math.random() * 0.17) };
+  }
+  function newFlake(init){
+    return { x: Math.random() * W, y: init ? Math.random() * H : -10, r: 1.1 + Math.random() * 2.2, v: 24 + Math.random() * 30, ph: Math.random() * 6.28, sw: 10 + Math.random() * 22, sp: 0.5 + Math.random() * 1.2 };
+  }
+  function init(){
+    rain = []; for (let i = 0; i < 120; i++) rain.push(newDrop(true));
+    snow = []; for (let i = 0; i < 80; i++) snow.push(newFlake(true));
+    flies = [];
+    for (let i = 0; i < 14; i++) flies.push({ x: Math.random() * W, y: H * (0.5 + Math.random() * 0.44), r: 1.4 + Math.random() * 1.4, ph: Math.random() * 6.28, sp: 0.6 + Math.random() * 1.2, ax: 10 + Math.random() * 20, ay: 6 + Math.random() * 14, ph2: Math.random() * 6.28, base: Math.random() * 6.28 });
+  }
+  function resize(){
+    const r = cv.getBoundingClientRect();
+    if (!r.width) return;
+    const dpr = Math.min(window.devicePixelRatio || 1, 2);
+    if (Math.abs(r.width - W) < 0.5 && Math.abs(r.height - H) < 0.5 && dpr === DPR) return;
+    W = r.width; H = r.height; DPR = dpr;
+    cv.width = Math.round(W * DPR); cv.height = Math.round(H * DPR);
+    cx.setTransform(DPR, 0, 0, DPR, 0, 0);
+    init();
+  }
+  function frame(ts){
+    requestAnimationFrame(frame);
+    resize();
+    if (!W) return;
+    const dt = Math.min(0.05, ((ts - last) / 1000) || 0.016);
+    last = ts;
+    cx.clearRect(0, 0, W, H);
+    const indoors = state.place === 'space';
+    const weather = state.weather, time = state.time;
+    if (weather === 'rain' && !indoors){
+      cx.lineCap = 'round';
+      for (let i = 0; i < rain.length; i++){
+        const d = rain[i];
+        const vx = -d.v * 0.16;
+        d.x += vx * dt; d.y += d.v * dt;
+        if (d.y > d.land){
+          if (Math.random() < 0.3) splashes.push({ x: d.x + d.l * 0.04, y: d.land + Math.random() * 12, life: 0.35 });
+          Object.assign(d, newDrop(false));
+        }
+        cx.strokeStyle = 'rgba(236,243,255,0.62)';
+        cx.lineWidth = 1.25;
+        cx.beginPath();
+        cx.moveTo(d.x, d.y);
+        cx.lineTo(d.x - vx * 0.018, d.y - d.l);
+        cx.stroke();
+      }
+      for (let i = splashes.length - 1; i >= 0; i--){
+        const s = splashes[i];
+        s.life -= dt;
+        if (s.life <= 0){ splashes.splice(i, 1); continue; }
+        const p = 1 - s.life / 0.35;
+        cx.strokeStyle = 'rgba(236,243,255,' + (0.5 * (1 - p)).toFixed(3) + ')';
+        cx.lineWidth = 1;
+        cx.beginPath();
+        cx.ellipse(s.x, s.y, 2 + p * 6, 0.8 + p * 2, 0, 0, 6.283);
+        cx.stroke();
+      }
+    } else {
+      splashes.length = 0;
+    }
+    if (weather === 'snow' && !indoors){
+      cx.fillStyle = 'rgba(255,255,255,0.92)';
+      for (let i = 0; i < snow.length; i++){
+        const f = snow[i];
+        f.y += f.v * dt; f.ph += f.sp * dt;
+        f.x += Math.sin(f.ph) * f.sw * dt + 6 * dt;
+        if (f.y > H + 6) Object.assign(f, newFlake(false));
+        cx.beginPath();
+        cx.arc(f.x, f.y, f.r, 0, 6.283);
+        cx.fill();
+      }
+    }
+    if (time === 'night' && weather === 'clear' && !indoors){
+      for (let i = 0; i < flies.length; i++){
+        const f = flies[i];
+        f.ph += dt * f.sp; f.ph2 += dt * 0.4;
+        const x = f.x + Math.sin(f.ph) * f.ax + Math.cos(f.ph2) * f.ay;
+        const y = f.y + Math.cos(f.ph * 0.8) * f.ay + Math.sin(f.ph2) * f.ax * 0.5;
+        const a = 0.25 + 0.75 * Math.abs(Math.sin(f.ph * 1.7));
+        cx.fillStyle = 'rgba(255,236,150,' + (a * 0.9).toFixed(3) + ')';
+        cx.shadowColor = 'rgba(255,225,120,0.95)';
+        cx.shadowBlur = 9;
+        cx.beginPath();
+        cx.arc(x, y, f.r, 0, 6.283);
+        cx.fill();
+      }
+      cx.shadowBlur = 0;
+    }
+    /* 반짝임 (찾았을 때) */
+    for (let i = sparks.length - 1; i >= 0; i--){
+      const s = sparks[i];
+      s.life -= dt;
+      if (s.life <= 0){ sparks.splice(i, 1); continue; }
+      s.x += s.vx * dt; s.y += s.vy * dt; s.vy += 190 * dt;
+      const a = Math.max(0, s.life / s.max);
+      cx.fillStyle = s.c + Math.round(a * 255).toString(16).padStart(2, '0');
+      cx.beginPath();
+      cx.arc(s.x, s.y, s.r * (0.5 + a * 0.8), 0, 6.283);
+      cx.fill();
+    }
+  }
+  requestAnimationFrame(frame);
+  return {
+    resize: resize,
+    burst: function(x, y){
+      const cols = ['#fff6d2', '#ffd76b', '#ffe9a8', '#f7b8cf', '#8fd6c4'];
+      for (let i = 0; i < 46; i++){
+        const ang = -Math.PI / 2 + (Math.random() - 0.5) * 2.6;
+        const sp = 120 + Math.random() * 260;
+        sparks.push({
+          x: x, y: y,
+          vx: Math.cos(ang) * sp, vy: Math.sin(ang) * sp,
+          r: 1.4 + Math.random() * 2.6,
+          life: 0.9 + Math.random() * 0.9, max: 1.8,
+          c: cols[Math.floor(Math.random() * cols.length)]
+        });
+      }
+    }
+  };
+})();
+
+function sparkleBurst(){
+  var stage = $('stage').getBoundingClientRect();
+  var cv = $('fx').getBoundingClientRect();
+  var actor = document.querySelector('.actor[data-place="' + game.place + '"][data-slot="' + game.slot + '"]');
+  var x = cv.width / 2, y = cv.height / 2;
+  if (actor){
+    var r = actor.getBoundingClientRect();
+    x = r.left - cv.left + r.width / 2;
+    y = r.top - cv.top + r.height * 0.42;
+  }
+  fx.burst(x, y);
+}
+
+/* ─────────────── 이벤트 ─────────────── */
+function wire(){
+  document.querySelectorAll('#placeTabs .tab').forEach(function(b){
+    b.addEventListener('click', function(){
+      if (game.mode === 'hidden') game.searched[b.dataset.place] = true;
+      setState({ place: b.dataset.place });
+    });
+  });
+  document.querySelectorAll('#timeChips .chip').forEach(function(b){
+    b.addEventListener('click', function(){ setState({ time: b.dataset.time }); });
+  });
+  document.querySelectorAll('#weatherChips .chip').forEach(function(b){
+    b.addEventListener('click', function(){ setState({ weather: b.dataset.weather }); });
+  });
+  document.querySelectorAll('#maskChips .mask-chip').forEach(function(b){
+    b.addEventListener('click', function(){
+      if (b.dataset.mask === state.mask) return;
+      state.mask = b.dataset.mask;
+      try { localStorage.setItem('humode-mask', state.mask); } catch(e){}
+      if (game.mode === 'hidden'){
+        renderCast();
+        startRound();
+        toast('가면을 바꿨어요. 새 가면으로 다시 숨었어요.');
+        return;
+      }
+      if (game.mode === 'found'){ game.mode = 'idle'; game.place = null; game.slot = null; }
+      renderCast();
+      renderUI();
+    });
+  });
+  document.querySelectorAll('#promiseChips .chip').forEach(function(b){
+    b.addEventListener('click', function(){
+      state.promise = Number(b.dataset.min);
+      renderMasks();
+      if (game.mode === 'hidden'){
+        game.endsAt = Date.now() + state.promise * 60000;
+        renderTimer();
+        toast('복귀 약속을 ' + state.promise + '분 뒤로 다시 정했어요.');
+      }
+    });
+  });
+  $('startBtn').addEventListener('click', function(){
+    if (game.mode === 'hidden'){
+      $('hintCard').scrollIntoView({ behavior: 'smooth', block: 'center' });
+      return;
+    }
+    if (game.mode === 'found'){ game.mode = 'idle'; }
+    startRound();
+  });
+  $('scene').addEventListener('click', onSceneClick);
+  $('codeBtn').addEventListener('click', checkCode);
+  $('codeInput').addEventListener('keydown', function(e){ if (e.key === 'Enter') checkCode(); });
+  $('soundBtn').addEventListener('click', toggleSound);
+  $('celClose').addEventListener('click', closeCelebrate);
+  $('celAgain').addEventListener('click', function(){ closeCelebrate(); game.mode = 'idle'; startRound(); });
+  $('againBtn').addEventListener('click', function(){ game.mode = 'idle'; startRound(); });
+  $('celebrate').addEventListener('click', function(e){ if (e.target === $('celebrate')) closeCelebrate(); });
+  document.addEventListener('keydown', function(e){ if (e.key === 'Escape') closeCelebrate(); });
+  setInterval(renderTimer, 1000);
+  setInterval(function(){
+    $('clockText').textContent = clockText();
+    if (!state.manualTime){
+      var t = timeFromClock();
+      if (t !== state.time) setState({ time: t });
+    }
+  }, 15000);
+}
+
+/* ─────────────── 부팅 ─────────────── */
+(function boot(){
+  loadRecord();
+  var q = new URLSearchParams(location.search);
+  var place = q.get('place'), time = q.get('time'), weather = q.get('weather'), mask = q.get('mask');
+  if (place && SCENES[place]) state.place = place;
+  if (time && TIME_LABEL[time]) { state.time = time; state.manualTime = true; }
+  else state.time = timeFromClock();
+  if (weather && WEATHER_LABEL[weather]) state.weather = weather;
+  if (mask && MASKS[mask]) state.mask = mask;
+  else { try { var m = localStorage.getItem('humode-mask'); if (m && MASKS[m]) state.mask = m; } catch(e){} }
+  var pr = q.get('promise');
+  if (pr && [10, 30, 60].indexOf(Number(pr)) >= 0) state.promise = Number(pr);
+
+  appEl.dataset.place = state.place;
+  appEl.dataset.time = state.time;
+  appEl.dataset.weather = state.weather;
+  applyPalette();
+  renderCast();
+  renderUI();
+  wire();
+
+  /* 도시 창문 불빛 (옥상 정원) */
+  (function(){
+    var g = document.getElementById('cityWindows');
+    if (!g) return;
+    var B = [[-4,206,34,66],[24,176,26,96],[54,214,26,58],[80,168,30,104],[112,200,22,72],[136,150,30,122],[168,188,24,84],[194,170,26,102],[222,206,22,66],[246,156,28,116],[276,190,24,82],[302,174,26,98],[330,208,22,64],[354,184,26,88],[382,200,14,72]];
+    var s = 7;
+    function rnd(){ s = (s * 16807) % 2147483647; return s / 2147483647; }
+    var out = '';
+    for (var i = 0; i < B.length; i++){
+      var x = B[i][0], y = B[i][1], w = B[i][2], h = B[i][3];
+      for (var wy = y + 9; wy < y + h - 7; wy += 10){
+        for (var wx = x + 4; wx < x + w - 4; wx += 8){
+          if (rnd() < 0.52) out += '<rect x="' + (wx - 1.5) + '" y="' + wy + '" width="3" height="4.5" rx=".8" fill="var(--bulb)"/>';
+        }
+      }
+    }
+    g.innerHTML = out;
+  })();
+
+  /* 테스트·데모용 자동 시작 */
+  if (q.get('game') === '1') startRound();
+
+  document.fonts && document.fonts.ready && document.fonts.ready.then(function(){ if (window.__humode && window.__humode.onReady) window.__humode.onReady(); });
+})();
+
+window.__humode = {
+  state: state, game: game, record: record, scenes: SCENES, masks: MASKS,
+  setState: setState, startRound: startRound, foundBy: foundBy, checkCode: checkCode,
+  renderCast: renderCast, sparkle: sparkleBurst,
+  headForTest: function(id){ return headMoka(id); }
+};
+
+</script>
+</body>
+</html>
