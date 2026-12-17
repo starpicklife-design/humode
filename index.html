@@ -110,10 +110,6 @@
   .garden{display:inline}
   .app[data-time="night"] .garden,
   .app[data-weather="snow"] .garden{display:none}
-  .nook-awake{display:inline}
-  .nook-asleep{display:none}
-  .app[data-time="night"] .nook-awake{display:none}
-  .app[data-time="night"] .nook-asleep{display:inline}
   .lamp-glow{opacity:1;transition:opacity 1.3s ease}
   .app[data-time="night"] .nook .lamp-glow{opacity:0}
 
@@ -255,7 +251,32 @@
   .actor{cursor:pointer}
   .actor .hit{fill:transparent;pointer-events:all}
   .app[data-mode="hidden"] .actor:active{opacity:.9}
-  .actor.found{filter:drop-shadow(0 0 6px #ffd76b)}
+  .actor.found{filter:drop-shadow(0 0 6px #ffd76b) drop-shadow(0 0 14px #fff1b8)}
+  .actor.found .sol-mover,.actor.found .sol-face{animation:none}
+
+  /* ── 말풍선 (우리만의 암호 · 찾았어요) ── */
+  .say-bubble{
+    position:absolute;left:8px;top:8px;z-index:6;max-width:78%;
+    display:flex;align-items:center;gap:4px;
+    appearance:none;border:2.5px solid #241c15;border-radius:14px;background:#fffdf6;color:#000;
+    padding:4px 10px 5px;font-size:12.5px;font-weight:900;letter-spacing:-.02em;line-height:1.25;
+    box-shadow:0 3px 0 #241c15;cursor:pointer;text-align:left;
+  }
+  .say-bubble::after{
+    content:'';position:absolute;left:16px;bottom:-8px;width:12px;height:12px;background:#fffdf6;
+    border-right:2.5px solid #241c15;border-bottom:2.5px solid #241c15;transform:rotate(45deg);border-bottom-right-radius:3px;
+  }
+  .say-bubble[data-mode="confirm"]{background:#ffe9a8}
+  .say-bubble[data-mode="confirm"]::after{background:#ffe9a8}
+  .say-bubble[data-mode="found"]{
+    left:50%;top:20%;transform:translate(-50%,-100%);max-width:86%;
+    font-size:15px;padding:6px 12px 7px;background:#ffe9a8;cursor:default;
+  }
+  .say-bubble[data-mode="found"]::after{left:50%;margin-left:-7px;background:#ffe9a8}
+  .say-bubble.pop{animation:bubblePop .45s cubic-bezier(.2,1.5,.5,1)}
+  @keyframes bubblePop{0%{transform:scale(.5) rotate(-4deg);opacity:0}100%{transform:scale(1) rotate(0);opacity:1}}
+  .say-bubble[data-mode="found"].pop{animation:bubbleFound .55s cubic-bezier(.2,1.5,.5,1)}
+  @keyframes bubbleFound{0%{transform:translate(-50%,-70%) scale(.4);opacity:0}100%{transform:translate(-50%,-100%) scale(1);opacity:1}}
 
   /* ── inputs / chips ── */
   .glabel{font-size:12.5px;font-weight:900;color:#000;letter-spacing:-.02em;margin:0 0 3px;display:flex;align-items:center;gap:4px}
@@ -325,7 +346,14 @@
   .hint-head{display:flex;align-items:center;justify-content:space-between;gap:8px}
   .hint-head h2{margin:0;font-size:15px;font-weight:900;color:#000;letter-spacing:-.02em}
   .hint-head .when{font-size:11.5px;font-weight:900;color:#000;font-variant-numeric:tabular-nums;letter-spacing:-.02em}
+  .my-ai-line{
+    display:block;margin:7px 0 0;background:#fff2cf;border:2px solid #241c15;border-radius:12px;
+    padding:5px 9px;font-size:14px;font-weight:900;color:#000;letter-spacing:-.02em;line-height:1.4;
+  }
+  .my-ai-line .emo{font-size:19px;line-height:1;margin-right:3px;vertical-align:-2px}
+  .my-ai-line b{font-weight:900;border-bottom:2.5px solid #241c15;padding-bottom:1px}
   .riddle{margin:6px 0 0;font-size:15px;line-height:1.42;font-weight:800;color:#000;letter-spacing:-.03em}
+  .spot{margin:6px 0 0;font-size:14.5px;line-height:1.4;font-weight:900;color:#000;letter-spacing:-.03em;background:#e3f2e9;border:2px solid #241c15;border-radius:12px;padding:5px 9px 6px}
   .letter{margin:5px 0 0;font-size:12.5px;line-height:1.35;font-weight:900;color:#000;letter-spacing:-.02em}
   .letter span{background:#ffe9a8;padding:1px 5px;border-radius:6px;border:1px solid #e0b95e;display:inline-block}
   .code-row{display:flex;gap:5px;margin-top:8px}
@@ -681,31 +709,6 @@
               <path d="M360,314 L376,314 L372,303 L364,303 Z" fill="#d99b6c" stroke-linejoin="round"/>
               <circle cx="368" cy="316" r="4" fill="var(--bulb)"/>
               <circle class="lamp-glow" cx="368" cy="316" r="22" fill="var(--bulb)" filter="url(#blur10)"/>
-              <!-- awake binu (day snow) -->
-              <g class="nook-awake">
-                <circle cx="340" cy="314" r="10.5" fill="#f0a9a0"/>
-                <circle cx="331" cy="308" r="3.6" fill="#f0a9a0"/><circle cx="349" cy="308" r="3.6" fill="#f0a9a0"/>
-                <circle cx="340" cy="314.5" r="9.2" fill="#ffe2c9"/>
-                <path d="M331,314 C331,306 335,303 340,303 C345,303 349,306 349,314 C346,310.5 343,309.5 340,309.5 C337,309.5 334,310.5 331,314 Z" fill="#f0a9a0"/>
-                <g transform="translate(340,314) scale(.66) translate(0,-1)"><g id="maskCloudSmall"></g></g>
-                <circle cx="337" cy="313.5" r="1.4" fill="#3a2a20"/><circle cx="343" cy="313.5" r="1.4" fill="#3a2a20"/>
-                <ellipse cx="334.5" cy="317.8" rx="1.8" ry="1.1" fill="#f6a996" opacity=".7"/><ellipse cx="345.5" cy="317.8" rx="1.8" ry="1.1" fill="#f6a996" opacity=".7"/>
-                <path d="M328,332 Q340,324 352,332 L354,346 H326 Z" fill="#bfe0cf"/>
-                <circle cx="333" cy="336" r="2.4" fill="#ffe2c9"/><circle cx="347" cy="336" r="2.4" fill="#ffe2c9"/>
-              </g>
-              <!-- asleep binu (night) -->
-              <g class="nook-asleep">
-                <ellipse cx="328" cy="329" rx="9" ry="4.5" fill="#fff2e4"/>
-                <circle cx="337" cy="321" r="9.5" fill="#ffe2c9"/>
-                <path d="M327.5,320 C327,311.5 332,308 337.5,308 C343.5,308 347.5,312 347,320 C344,316 341,315 337.5,315 C334,315 331,316 327.5,320 Z" fill="#f0a9a0"/>
-                <circle cx="330" cy="312" r="3.4" fill="#f0a9a0"/><circle cx="345" cy="312" r="3.4" fill="#f0a9a0"/>
-                <path d="M333.5,321.5 Q335.5,323.6 337.5,321.5 M340,321.5 Q342,323.6 344,321.5" stroke="#3a2a20" stroke-width="1.5" fill="none" stroke-linecap="round"/>
-                <ellipse cx="332" cy="325.5" rx="2" ry="1.2" fill="#f6a996" opacity=".7"/>
-                <path d="M322,328 Q344,319 366,328 L368,344 Q346,350 324,344 Z" fill="#8ea6dd"/>
-                <path d="M324,338 Q346,343 366,338" stroke="#758fd0" stroke-width="1.6" fill="none" opacity=".7"/>
-                <text class="zzz" x="351" y="307" font-size="11" font-weight="900" fill="#fff6d8" font-family="sans-serif">z</text>
-                <text class="zzz z2" x="358" y="300" font-size="13" font-weight="900" fill="#fff6d8" font-family="sans-serif">z</text>
-              </g>
             </g>
           </g>
           <g class="snow-only" fill="none" stroke="#fbfdff" stroke-width="6" stroke-linecap="round" stroke-linejoin="round">
@@ -1949,6 +1952,7 @@
       </g>
     </svg>
     <canvas id="fx"></canvas>
+    <button class="say-bubble" id="sayBubble" type="button" data-mode="rest" aria-label="우리만의 암호 말풍선"><span id="sayBubbleText">🥔 쉿… 우리만의 암호</span></button>
   </section>
 
   <section class="game" id="gameCard" data-mode="idle" aria-label="숨바꼭질">
@@ -1988,14 +1992,16 @@
       <span class="when" id="hintReturn">🕒 --:-- 복귀</span>
     </div>
     <div id="hintAsk">
+      <div class="my-ai-line" id="hintMyAi"><span class="emo">🦊</span> 내 AI는 <b>여우 가면</b>을 쓰고 있어요</div>
       <p class="riddle" id="hintRiddle">“…”</p>
+      <p class="spot" id="hintSpot">📍 숨은 자리 · …</p>
       <p class="letter" id="hintLetter"></p>
       <p class="glabel" style="margin:9px 0 3px">찾은 곳 이름을 적어 주세요</p>
       <div class="code-row">
         <input id="codeInput" type="text" aria-label="찾은 곳 이름(암호) 입력" autocomplete="off">
         <button class="code-btn" id="codeBtn">확인</button>
       </div>
-      <p class="code-msg" id="codeMsg">수수께끼를 풀어 암호를 넣거나, 화면 속 가면을 직접 눌러도 찾을 수 있어요.</p>
+      <p class="code-msg" id="codeMsg">쪽지가 가리키는 곳 이름을 넣거나, 그림 속 내 AI를 직접 눌러도 찾을 수 있어요.</p>
     </div>
     <div class="hint-done" id="hintDone" hidden>
       <p class="big" id="hintFoundPlace">🎉 암호 일치! 내 AI를 찾았어요.</p>
@@ -2330,131 +2336,131 @@ const SCENES = {
   cafe: {
     e:'☕', label:'창가 카페', mood:{ morning:'첫 커피 내리는 소리가 잦아드는 아침', day:'햇살이 창턱에 오래 머무는 오후', sunset:'노을이 컵 위에 번지는 저녁', night:'스탠드를 낮추고 마지막 한 모금을 남겨 둔 밤' },
     rest:['창가 자리에서 컵을 두 손으로 감싸고 있는 중','벤치에 앉아 책장을 한 장씩 넘기는 중','이슬 맺힌 정원 길을 천천히 걷는 중'],
-    riddle:'커피 향이 문틈으로 새어 나가는 곳, 김이 오르는 컵 옆에서 기다렸어요.',
+    riddle:'빨간 지붕 카페, 큰 창문 아래 꽃 상자가 놓인 곳이에요.',
     hint:'ㅊ · ㄱ · ㅋ · ㅍ — 네 글자',
     aliases:['창가카페','카페'],
     slots:[
-      {pose:'sit-cup', x:56, y:304, s:1.02, clip:'winClip'},
-      {pose:'sit-read', x:222, y:322, s:1},
-      {pose:'walk', x:128, y:396, s:.95, walk:118},
-      {pose:'stand-can', x:318, y:398, s:.92}
+      {pose:'sit-cup', x:56, y:304, s:1.02, clip:'winClip', spot:'카페 왼쪽 큰 창문 안, 꽃 상자 바로 위'},
+      {pose:'sit-read', x:222, y:322, s:1, spot:'동그란 나무 아래 나무 벤치 위'},
+      {pose:'walk', x:128, y:396, s:.95, walk:118, spot:'아래쪽 길 — 카페 문 앞에서 벤치 쪽으로 걸어가요'},
+      {pose:'stand-can', x:318, y:398, s:.92, spot:'오른쪽 아래, 초록 지붕 집 앞 꽃밭'}
     ]
   },
   sea: {
     e:'🌊', label:'밤바다', mood:{ morning:'물빛이 회색에서 파랑으로 넘어가는 아침', day:'수평선이 유난히 멀게 보이는 한낮', sunset:'노을이 바다 위로 길을 내는 저녁', night:'달이 물결을 따라 조각조각 흔들리는 밤' },
     rest:['작은 부두 끝에 앉아 파도 소리를 세는 중','물가에 서서 수평선을 오래 바라보는 중','반짝이는 모래 위를 맨발로 걷는 중'],
-    riddle:'파도 소리가 잦아든 자리, 달빛이 물 위에 긴 길을 내는 곳이에요.',
+    riddle:'파도와 작은 돛단배, 왼쪽에 나무 부두가 있는 바다예요.',
     hint:'ㅂ · ㅂ · ㄷ — 세 글자',
     aliases:['밤바다','바다'],
     slots:[
-      {pose:'sit-cup', x:62, y:318, s:.98},
-      {pose:'stand-read', x:196, y:368},
-      {pose:'walk', x:66, y:394, s:.95, walk:108},
-      {pose:'sit-tea', x:340, y:338, s:.95}
+      {pose:'sit-cup', x:62, y:318, s:.98, spot:'왼쪽 나무 부두 위'},
+      {pose:'stand-read', x:196, y:368, spot:'가운데 모래사장, 빨간 불가사리 오른쪽'},
+      {pose:'walk', x:66, y:394, s:.95, walk:108, spot:'왼쪽 아래 모래사장 — 부두 앞쪽을 걸어가요'},
+      {pose:'sit-tea', x:340, y:338, s:.95, spot:'오른쪽 나무 벤치 위, 가로등 옆'}
     ]
   },
   forest: {
     e:'🌲', label:'숲속 벤치', mood:{ morning:'안개가 나무 사이로 빠져나가는 아침', day:'잎새 사이로 빛이 점점이 떨어지는 오후', sunset:'나뭇결이 붉게 물드는 저녁', night:'반딧불이 하나둘 켜지는 밤' },
     rest:['벤치에 앉아 책갈피를 꽂아 두는 중','그루터기에서 새소리를 세는 중','이끼 낀 오솔길을 천천히 걷는 중'],
-    riddle:'나뭇잎이 서로 속삭이는 곳, 비어 있는 벤치 하나를 맡아 두었어요.',
+    riddle:'커다란 나무와 나무 벤치, 노란 등불이 매달린 숲이에요.',
     hint:'ㅅ · ㅅ · ㅂ · ㅊ — 네 글자',
     aliases:['숲속벤치','숲속','벤치'],
     slots:[
-      {pose:'sit-read', x:186, y:330, s:.96},
-      {pose:'sit-cup', x:336, y:338, s:.92},
-      {pose:'stand-can', x:262, y:399, s:.92},
-      {pose:'walk', x:74, y:380, s:.95, walk:132}
+      {pose:'sit-read', x:186, y:330, s:.96, spot:'가운데 나무 벤치 위'},
+      {pose:'sit-cup', x:336, y:338, s:.92, spot:'오른쪽 큰 나무 그루터기 위'},
+      {pose:'stand-can', x:262, y:399, s:.92, spot:'오른쪽 아래, 돗자리 위 — 버섯 그림 옆'},
+      {pose:'walk', x:74, y:380, s:.95, walk:132, spot:'왼쪽 큰 나무 아래 — 노란 등불 아래쪽을 걸어가요'}
     ]
   },
   rooftop: {
     e:'🌌', label:'옥상 정원', mood:{ morning:'도시가 아직 잠에서 덜 깬 아침', day:'바람에 빨래 냄새가 섞이는 오후', sunset:'건물 유리창마다 노을이 옮겨 붙는 저녁', night:'아래쪽 불빛이 별보다 촘촘한 밤' },
     rest:['난간에 기대어 도시를 내려다보는 중','방석에 앉아 등을 밝히는 전등을 보는 중','화분마다 흙을 손끝으로 고르는 중'],
-    riddle:'도시 불빛이 발아래로 깔리고, 화분에 물을 주던 자리예요.',
+    riddle:'도시 빌딩이 내려다보이고, 전구 줄과 화분이 있는 옥상이에요.',
     hint:'ㅇ · ㅅ · ㅈ · ㅇ — 네 글자',
     aliases:['옥상정원','옥상'],
     slots:[
-      {pose:'sit-cup', x:76, y:336, s:.94},
-      {pose:'sit-read', x:226, y:350, s:.96},
-      {pose:'stand', x:166, y:338, s:.92},
-      {pose:'stand-can', x:314, y:374, s:.92}
+      {pose:'sit-cup', x:76, y:336, s:.94, spot:'왼쪽 나무 의자 위, 화분 옆'},
+      {pose:'sit-read', x:226, y:350, s:.96, spot:'가운데 오른쪽, 분홍 방석 위'},
+      {pose:'stand', x:166, y:338, s:.92, spot:'가운데 작은 둥근 탁자 옆'},
+      {pose:'stand-can', x:314, y:374, s:.92, spot:'오른쪽 화분 앞'}
     ]
   },
   camp: {
     e:'🏕️', label:'별빛 캠핑장', mood:{ morning:'꺼진 불씨에서 연기가 한 줄기 오르는 아침', day:'그늘막 아래에서 물을 데우는 오후', sunset:'산등성이부터 어두워지는 저녁', night:'불티가 별처럼 떠오르는 밤' },
     rest:['모닥불 옆에서 장작을 하나씩 고르는 중','텐트 문을 열어 두고 별을 세는 중','이슬 맺힌 풀숲 길을 조용히 걷는 중'],
-    riddle:'장작 타는 소리가 톡톡, 불티를 세며 별을 기다리는 곳이에요.',
+    riddle:'빨간 텐트와 모닥불, 불빛 줄이 있는 캠핑장이에요.',
     hint:'ㅂ · ㅂ · ㅋ · ㅍ · ㅈ — 다섯 글자',
     aliases:['별빛캠핑장','별빛캠핑','캠핑장','캠핑'],
     slots:[
-      {pose:'sit-cup', x:172, y:368, s:.97},
-      {pose:'sit-read', x:240, y:368, s:.96},
-      {pose:'walk', x:70, y:402, s:.94, walk:110},
-      {pose:'stand', x:330, y:398, s:.92}
+      {pose:'sit-cup', x:172, y:368, s:.97, spot:'모닥불 왼쪽 통나무 자리'},
+      {pose:'sit-read', x:240, y:368, s:.96, spot:'모닥불 오른쪽 통나무 자리'},
+      {pose:'walk', x:70, y:402, s:.94, walk:110, spot:'왼쪽 아래 — 빨간 텐트 앞을 걸어가요'},
+      {pose:'stand', x:330, y:398, s:.92, spot:'오른쪽 아래 소나무 앞'}
     ]
   },
   onsen: {
     e:'♨️', label:'노천 온천', mood:{ morning:'김이 가장 짙게 서리는 아침', day:'물빛이 옥색으로 맑아지는 한낮', sunset:'노을이 물 위에 얇게 얹히는 저녁', night:'김이 달빛을 머금고 피어오르는 밤' },
     rest:['돌담에 기대어 어깨까지 물에 담근 중','대나무 통을 물 위에 띄워 두는 중','데크 끝에서 발끝만 담그고 있는 중'],
-    riddle:'김이 서린 돌담 안, 발끝만 담그고 앉아 있는 곳이에요.',
+    riddle:'김이 나는 파란 온천 물, 위쪽에 ‘노천탕’ 나무 팻말이 있어요.',
     hint:'ㄴ · ㅊ · ㅇ · ㅊ — 네 글자',
     aliases:['노천온천','온천'],
     slots:[
-      {pose:'sit-tea', x:146, y:288, s:.96},
-      {pose:'sit-read', x:250, y:286, s:.95},
-      {pose:'stand', x:48, y:398, s:.92},
-      {pose:'walk', x:300, y:402, s:.93, walk:64}
+      {pose:'sit-tea', x:146, y:288, s:.96, spot:'온천 물가 왼쪽 자리'},
+      {pose:'sit-read', x:250, y:286, s:.95, spot:'온천 물가 오른쪽 자리'},
+      {pose:'stand', x:48, y:398, s:.92, spot:'왼쪽 아래, 대나무 물길 앞'},
+      {pose:'walk', x:300, y:402, s:.93, walk:64, spot:'오른쪽 아래 — 나무 통 앞쪽을 걸어가요'}
     ]
   },
   park: {
     e:'🎡', label:'놀이공원', mood:{ morning:'전구가 하나둘 켜지는 아침', day:'풍선이 줄을 힘껏 당기는 오후', sunset:'회전목마 전구가 먼저 켜지는 저녁', night:'관람차가 천천히 별을 닮는 밤' },
     rest:['관람차가 한 칸씩 지나가기를 기다리는 중','솜사탕 수레 옆에서 불을 끄고 서 있는 중','깃발 줄 아래를 천천히 걷는 중'],
-    riddle:'관람차가 한 칸씩 지나가고, 풍선이 줄을 놓칠 뻔한 곳이에요.',
+    riddle:'관람차와 회전목마, 풍선이 매달린 놀이공원이에요.',
     hint:'ㄴ · ㅇ · ㄱ · ㅇ — 네 글자',
     aliases:['놀이공원','공원'],
     slots:[
-      {pose:'sit-cup', x:94, y:344, s:.94},
-      {pose:'sit-read', x:210, y:334, s:.92},
-      {pose:'walk', x:150, y:404, s:.94, walk:70},
-      {pose:'stand-can', x:252, y:400, s:.92}
+      {pose:'sit-cup', x:94, y:344, s:.94, spot:'왼쪽 회전목마 앞 나무 벤치 위'},
+      {pose:'sit-read', x:210, y:334, s:.92, spot:'가운데 나무 벤치 위, 풍선 아래'},
+      {pose:'walk', x:150, y:404, s:.94, walk:70, spot:'아래쪽 가운데 — 분홍 솜사탕 옆을 걸어가요'},
+      {pose:'stand-can', x:252, y:400, s:.92, spot:'오른쪽 아래, 관람차 기둥 앞'}
     ]
   },
   shops: {
     e:'🛍️', label:'작은 상점가', mood:{ morning:'셔터가 하나둘 올라가는 아침', day:'골목이 가장 분주한 오후', sunset:'유리창마다 노을이 앉는 저녁', night:'가로등 아래 진열장만 환한 밤' },
     rest:['빵 굽는 냄새가 새어 나오는 창 앞에 서 있는 중','가면 가게 유리에 비친 얼굴을 들여다보는 중','벤치에 앉아 꽃 바구니를 정리하는 중'],
-    riddle:'빵 냄새와 꽃 냄새가 섞인 골목, 가면 가게 앞이에요.',
+    riddle:'‘빵 굽는 집’, ‘꽃과 화분’, ‘가면 공방’ 세 가게가 나란히 있는 상점가예요.',
     hint:'ㅈ · ㅇ · ㅅ · ㅈ · ㄱ — 다섯 글자',
     aliases:['작은상점가','상점가','상점'],
     slots:[
-      {pose:'stand', x:52, y:348, s:.92},
-      {pose:'sit-cup', x:232, y:344, s:.93},
-      {pose:'walk', x:250, y:404, s:.94, walk:80},
-      {pose:'stand-can', x:330, y:346, s:.92}
+      {pose:'stand', x:52, y:348, s:.92, spot:'왼쪽 빵 굽는 집 진열창 앞'},
+      {pose:'sit-cup', x:232, y:344, s:.93, spot:'가운데 꽃과 화분 가게 앞 나무 벤치 위'},
+      {pose:'walk', x:250, y:404, s:.94, walk:80, spot:'아래쪽 가운데 — 줄무늬 돗자리 옆을 걸어가요'},
+      {pose:'stand-can', x:330, y:346, s:.92, spot:'오른쪽 가면 공방 앞'}
     ]
   },
   train: {
     e:'🚂', label:'기차역 플랫폼', mood:{ morning:'첫차 시간표가 바뀌는 아침', day:'햇빛이 지붕 그늘을 가르는 오후', sunset:'창문마다 노을이 지나가는 저녁', night:'막차가 떠난 뒤의 조용한 밤' },
     rest:['벤치에 앉아 시계탑 바늘을 보는 중','안내판 앞에서 다음 열차를 기다리는 중','빈 플랫폼 끝을 천천히 걷는 중'],
-    riddle:'시계탑 아래, 막차가 떠난 뒤의 빈 플랫폼이에요.',
+    riddle:'기차와 시계탑, 노란 안전선이 있는 역 플랫폼이에요.',
     hint:'ㄱ · ㅊ · ㅇ · ㅍ · ㄹ · ㅍ — 여섯 글자',
     aliases:['기차역플랫폼','기차역','플랫폼'],
     slots:[
-      {pose:'sit-cup', x:100, y:356, s:.93},
-      {pose:'sit-read', x:286, y:356, s:.93},
-      {pose:'walk', x:170, y:404, s:.94, walk:80},
-      {pose:'stand', x:214, y:348, s:.9}
+      {pose:'sit-cup', x:100, y:356, s:.93, spot:'왼쪽 벤치 위, 빨간 여행 가방 옆'},
+      {pose:'sit-read', x:286, y:356, s:.93, spot:'오른쪽 벤치 위, 시계탑 바로 아래'},
+      {pose:'walk', x:170, y:404, s:.94, walk:80, spot:'아래쪽 가운데 — 노란 선 위를 걸어가요'},
+      {pose:'stand', x:214, y:348, s:.9, spot:'가운데 기차 앞, 안내판 아래'}
     ]
   },
   space: {
     e:'🛸', label:'우주 라운지', mood:{ morning:'창밖 별이 아직 꺼지지 않은 때', day:'바깥이 늘 밤인 곳의 조용한 오후', sunset:'궤도를 도는 빛이 벽을 스치는 저녁', night:'은하수가 가장 가까워 보이는 밤' },
     rest:['창밖 은하수를 오래 바라보는 중','소파에 기대어 행성 모형을 굴리는 중','둥근 탁자에 컵 두 개를 나란히 놓는 중'],
-    riddle:'창밖으로 은하수가 흐르고, 발밑에 작은 행성이 떠 있는 곳이에요.',
+    riddle:'커다란 창밖에 별과 행성이 보이고, 분홍 소파가 있는 우주 라운지예요.',
     hint:'ㅇ · ㅈ · ㄹ · ㅇ · ㅈ — 다섯 글자',
     aliases:['우주라운지','라운지','우주'],
     slots:[
-      {pose:'sit-cup', x:140, y:314, s:.93},
-      {pose:'sit-read', x:256, y:314, s:.93},
-      {pose:'stand', x:64, y:370, s:.9},
-      {pose:'stand-can', x:340, y:378, s:.9}
+      {pose:'sit-cup', x:140, y:314, s:.93, spot:'분홍 소파 왼쪽 자리'},
+      {pose:'sit-read', x:256, y:314, s:.93, spot:'분홍 소파 오른쪽 자리'},
+      {pose:'stand', x:64, y:370, s:.9, spot:'왼쪽 아래 화분 옆'},
+      {pose:'stand-can', x:340, y:378, s:.9, spot:'오른쪽 아래, 초록 행성 모형 아래'}
     ]
   }
 };
@@ -2479,22 +2485,9 @@ function saveRecord(){
 }
 
 /* ─────────────── 캐릭터 배치 ─────────────── */
-function masksFor(placeId){
-  var pi = SCENE_ORDER.indexOf(placeId);
-  var out = [], used = {}, i, guard;
-  for (i = 0; i < 4; i++){
-    var id = MASK_IDS[(pi * 5 + i * 3 + 2) % MASK_IDS.length];
-    guard = 0;
-    while ((used[id] || id === state.mask) && guard++ < 24){
-      id = MASK_IDS[(MASK_IDS.indexOf(id) + 1) % MASK_IDS.length];
-    }
-    used[id] = true;
-    out.push(id);
-  }
-  if ((game.mode === 'hidden' || game.mode === 'found') && game.place === placeId){
-    out[game.slot] = state.mask;
-  }
-  return out;
+/* 배경 풍경에는 다른 AI를 두지 않는다. 숨바꼭질 중에는 내 AI(내가 고른 가면) 한 명만 숨은 곳에 있다. */
+function isMyAiHere(placeId){
+  return (game.mode === 'hidden' || game.mode === 'found') && game.place === placeId;
 }
 function actorHtml(placeId, idx, mask){
   var s = SCENES[placeId].slots[idx];
@@ -2502,32 +2495,34 @@ function actorHtml(placeId, idx, mask){
   if (!fn) return '';
   var inner = fn(mask);
   var tr = 'translate(' + s.x + ',' + s.y + ')' + (s.s ? ' scale(' + s.s + ')' : '');
-  var body;
-  if (s.pose === 'walk'){
-    var face = s.x + 'px ' + s.y + 'px';
-    body = '<g class="sol-mover" style="--walk:' + (s.walk || 110) + 'px"><g class="sol-face" style="transform-origin:' + face + '"><g transform="' + tr + '">' + inner + '</g></g></g>';
-  } else {
-    body = '<g transform="' + tr + '">' + inner + '</g>';
-  }
   var sitting = s.pose.indexOf('sit') === 0;
   var top = s.y - (sitting ? 70 : 82);
   var h = sitting ? 76 : 86;
   var hit = '<rect class="hit" x="' + (s.x - 24) + '" y="' + top + '" width="48" height="' + h + '"/>';
-  var content = (s.clip ? '<g clip-path="url(#' + s.clip + ')">' : '<g>') + hit + body + '</g>';
+  var body;
+  if (s.pose === 'walk'){
+    /* 걸어 다니는 내 AI도 손가락으로 정확히 누를 수 있게 누를 영역도 몸과 함께 움직인다 */
+    var face = s.x + 'px ' + s.y + 'px';
+    var relHit = '<rect class="hit" x="-24" y="' + (-(sitting ? 70 : 82)) + '" width="48" height="' + h + '"/>';
+    body = '<g class="sol-mover" style="--walk:' + (s.walk || 110) + 'px"><g class="sol-face" style="transform-origin:' + face + '"><g transform="' + tr + '">' + relHit + inner + '</g></g></g>';
+  } else {
+    body = '<g transform="' + tr + '">' + inner + '</g>';
+  }
+  var content = (s.clip ? '<g clip-path="url(#' + s.clip + ')">' : '<g>') + (s.pose === 'walk' ? '' : hit) + body + '</g>';
   return '<g class="actor" data-mask="' + mask + '" data-place="' + placeId + '" data-slot="' + idx + '">' + content + '</g>';
 }
 function renderCast(){
   document.querySelectorAll('[data-cast]').forEach(function(g){
     var pid = g.getAttribute('data-cast');
-    var ms = masksFor(pid);
     var html = '';
-    for (var i = 0; i < 4; i++) html += actorHtml(pid, i, ms[i]);
+    if (isMyAiHere(pid)) html = actorHtml(pid, game.slot, state.mask);
     g.innerHTML = html;
     if (game.mode === 'found' && game.place === pid){
-      var t = g.querySelector('.actor[data-slot="' + game.slot + '"]');
+      var t = g.querySelector('.actor');
       if (t) t.classList.add('found');
     }
   });
+  if (game.mode === 'found') placeFoundBubble();
 }
 
 /* ─────────────── 팔레트 ─────────────── */
@@ -2762,7 +2757,50 @@ function toast(msg){
   clearTimeout(toast._t);
   toast._t = setTimeout(function(){ el.classList.remove('show'); }, 2400);
 }
+/* ─────────────── 말풍선 (우리만의 암호 · 찾았어요) ─────────────── */
+const SECRET_WORD = '감자';
+let secretConfirmed = false;
+function setBubble(mode, text, pop){
+  var b = $('sayBubble');
+  if (!b) return;
+  b.dataset.mode = mode;
+  $('sayBubbleText').textContent = text;
+  if (mode !== 'found'){ b.style.left = ''; b.style.top = ''; b.style.transform = ''; }
+  if (pop){
+    b.classList.remove('pop');
+    void b.offsetWidth;
+    b.classList.add('pop');
+  }
+}
+function placeFoundBubble(){
+  var b = $('sayBubble');
+  if (!b || !game.place) return;
+  var s = SCENES[game.place].slots[game.slot];
+  if (!s) return;
+  var px = Math.max(22, Math.min(78, s.x / 390 * 100));
+  var py = Math.max(18, (s.y - (s.pose.indexOf('sit') === 0 ? 80 : 94)) / 410 * 100);
+  b.dataset.mode = 'found';
+  $('sayBubbleText').textContent = '감자! 🥔';
+  b.style.left = px + '%';
+  b.style.top = py + '%';
+  b.style.transform = 'translate(-50%, -100%)';
+  b.classList.remove('pop');
+  void b.offsetWidth;
+  b.classList.add('pop');
+}
+function resetBubble(){
+  setBubble('rest', secretConfirmed ? '감자! 🥔 암호 확인 완료!' : '🥔 쉿… 우리만의 암호', false);
+}
+function confirmSecret(){
+  secretConfirmed = true;
+  setBubble('confirm', '감자! 🥔 암호 확인 완료!', true);
+  toast('감자! 🥔 암호 확인 완료!');
+  if (soundOn) chime(1046.5);
+}
+
 function startRound(){
+  clearTimeout(foundBy._t);
+  closeCelebrate();
   var pool = SCENE_ORDER.filter(function(p){ return p !== game.place; });
   var place = pool[Math.floor(Math.random() * pool.length)];
   var slot = Math.floor(Math.random() * 4);
@@ -2775,20 +2813,25 @@ function startRound(){
   game.searched[state.place] = true;
   renderCast();
   renderHint();
+  resetBubble();
   $('hintAsk').hidden = false;
   $('hintDone').hidden = true;
   renderUI();
   $('codeInput').value = '';
-  $('codeMsg').textContent = '수수께끼를 풀어 암호를 넣거나, 화면 속 가면을 직접 눌러도 찾을 수 있어요.';
+  $('codeMsg').textContent = '쪽지가 가리키는 곳 이름을 넣거나, 그림 속 내 AI를 직접 눌러도 찾을 수 있어요.';
   $('codeMsg').classList.remove('warn');
   $('hintCard').classList.remove('pop');
   void $('hintCard').offsetWidth;
   $('hintCard').classList.add('pop');
-  toast('내 AI가 어딘가로 숨어들었어요. 먼저 쪽지를 읽어 보세요.');
+  toast('내 AI가 어딘가로 숨어들었어요. 쪽지를 읽고 찾아 주세요!');
 }
 function renderHint(){
   var p = SCENES[game.place];
+  var my = MASKS[state.mask] || MASKS.fox;
+  $('hintMyAi').innerHTML = '<span class="emo">' + my.e + '</span> 내 AI는 <b>' + my.n + ' 가면</b>을 쓰고 있어요';
   $('hintRiddle').textContent = '“' + p.riddle + '”';
+  var spot = (p.slots[game.slot] && p.slots[game.slot].spot) || '';
+  $('hintSpot').textContent = '📍 숨은 자리 · ' + spot;
   $('hintLetter').innerHTML = '<span>암호 힌트 · ' + p.hint + '</span>';
 }
 function openCelebrate(){
@@ -2805,6 +2848,7 @@ function foundBy(how){
   game.mode = 'found';
   record.found++; record.leaf++; record.star++;
   saveRecord();
+  if (state.place !== game.place) setState({ place: game.place });
   renderCast();
   renderUI();
   $('hintCard').hidden = false;
@@ -2813,17 +2857,29 @@ function foundBy(how){
   $('hintFoundPlace').textContent = (how === 'code' ? '🎉 암호 일치! ' : '🎉 찾았다! ') + p.label + '에서 내 AI를 찾았어요.';
   $('codeMsg').textContent = '다음엔 다른 곳에 숨을 거예요.';
   $('codeMsg').classList.remove('warn');
+  placeFoundBubble();
   sparkleBurst();
-  openCelebrate();
   if (soundOn) chime(880);
   if (soundOn) setTimeout(function(){ chime(1174); }, 160);
-  if (how === 'tap') toast('가면을 직접 찾아냈어요!');
+  if (how === 'tap') toast('내 AI를 찾았어요! 감자! 🥔');
+  /* 반짝이는 내 AI와 말풍선을 먼저 보여 준 뒤에 축하 카드를 띄운다 */
+  clearTimeout(foundBy._t);
+  foundBy._t = setTimeout(function(){ if (game.mode === 'found') openCelebrate(); }, 1800);
 }
 
 function normalize(s){
   return String(s || '').toLowerCase().replace(/[\s,.!?~'"“”‘’·\-_]/g, '');
 }
 function checkCode(){
+  /* 우리만의 비밀 암호는 숨바꼭질 상태와 상관없이 언제든 반긴다 */
+  var typed = String($('codeInput').value || '').replace(/[^0-9a-z가-힣]/g, '');
+  if (typed === SECRET_WORD){
+    $('codeInput').value = '';
+    confirmSecret();
+    $('codeMsg').textContent = '🥔 우리만의 암호 확인 완료! 이제 쪽지가 가리키는 곳으로 가 볼까요?';
+    $('codeMsg').classList.remove('warn');
+    return;
+  }
   if (game.mode !== 'hidden'){
     if (game.mode === 'found') toast('이미 찾았어요. 한 번 더 숨겨 볼까요?');
     else toast('먼저 숨바꼭질을 시작해 주세요.');
@@ -2855,14 +2911,13 @@ function checkCode(){
 function onSceneClick(e){
   var el = e.target.closest ? e.target.closest('.actor') : null;
   if (!el) return;
-  var mask = el.getAttribute('data-mask');
   if (game.mode === 'idle'){
-    toast('지금은 가면들만 조용히 쉬고 있어요. 숨바꼭질을 시작해 볼까요?');
+    toast('숨바꼭질을 시작하면 내 AI가 어딘가에 숨어요.');
     return;
   }
   if (game.mode === 'found'){ toast('이미 찾았어요.'); return; }
-  if (mask === state.mask) foundBy('tap');
-  else toast('여긴 다른 가면이 쉬고 있어요 — ' + MASKS[mask].e + ' ' + MASKS[mask].n + ' 가면이에요.');
+  /* 풍경 속에 있는 캐릭터는 내 AI 한 명뿐이에요 */
+  foundBy('tap');
 }
 
 /* ─────────────── 소리 ─────────────── */
@@ -3114,7 +3169,7 @@ function wire(){
         toast('가면을 바꿨어요. 새 가면으로 다시 숨었어요.');
         return;
       }
-      if (game.mode === 'found'){ game.mode = 'idle'; game.place = null; game.slot = null; }
+      if (game.mode === 'found'){ game.mode = 'idle'; game.place = null; game.slot = null; clearTimeout(foundBy._t); closeCelebrate(); resetBubble(); }
       renderCast();
       renderUI();
     });
@@ -3139,6 +3194,15 @@ function wire(){
     startRound();
   });
   $('scene').addEventListener('click', onSceneClick);
+  $('sayBubble').addEventListener('click', function(){
+    if (game.mode === 'found'){
+      this.classList.remove('pop');
+      void this.offsetWidth;
+      this.classList.add('pop');
+      return;
+    }
+    confirmSecret();
+  });
   $('codeBtn').addEventListener('click', checkCode);
   $('codeInput').addEventListener('keydown', function(e){ if (e.key === 'Enter') checkCode(); });
   $('soundBtn').addEventListener('click', toggleSound);
@@ -3177,6 +3241,7 @@ function wire(){
   applyPalette();
   renderCast();
   renderUI();
+  resetBubble();
   wire();
 
   /* 도시 창문 불빛 (옥상 정원) */
@@ -3205,8 +3270,8 @@ function wire(){
 })();
 
 window.__humode = {
-  state: state, game: game, record: record, scenes: SCENES, masks: MASKS,
-  setState: setState, startRound: startRound, foundBy: foundBy, checkCode: checkCode,
+  state: state, game: game, record: record, scenes: SCENES, masks: MASKS, SECRET_WORD: SECRET_WORD,
+  setState: setState, startRound: startRound, foundBy: foundBy, checkCode: checkCode, confirmSecret: confirmSecret,
   renderCast: renderCast, sparkle: sparkleBurst,
   headForTest: function(id){ return headMoka(id); }
 };
